@@ -1,517 +1,99 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SBLIGHT — Studio Black Light | প্রফেশনাল ফটো ও লাইটিং স্টুডিও</title>
-<meta name="description" content="SBLIGHT — Studio Black Light। প্রফেশনাল ফটো স্টুডিও, ব্ল্যাক লাইট, লাইটিং ডিজাইন ও ভিডিও কনটেন্ট। অনলাইনে বুকিং করুন।">
-<style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  :root{--bg:#07070c;--card:#12121c;--card2:#171726;--line:#26263a;--txt:#f2f2f7;--mut:#b9b9c9;--acc:#a855f7;--acc2:#7c3aed;--gold:#fbbf24;--ok:#22c55e;--bad:#ef4444}
-  body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Bengali",sans-serif;line-height:1.6}
-  a{color:#c084fc;text-decoration:none}
-  .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
-  /* header */
-  header{position:sticky;top:0;z-index:50;background:rgba(7,7,12,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-  .nav{display:flex;align-items:center;gap:18px;padding:14px 0;flex-wrap:wrap}
-  .logo{font-size:26px;font-weight:900;letter-spacing:3px}
-  .logo span{color:var(--acc);text-shadow:0 0 22px var(--acc)}
-  .nav nav{display:flex;gap:16px;flex-wrap:wrap;margin-left:auto}
-  .nav nav a{color:var(--mut);font-size:15px}
-  .nav nav a:hover{color:#fff}
-  .btn{display:inline-block;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:0;padding:11px 22px;border-radius:999px;font-weight:700;cursor:pointer;font-size:15px}
-  .btn:hover{filter:brightness(1.15)}
-  .btn.ghost{background:transparent;border:1px solid var(--acc);color:#e9d5ff}
-  .btn.small{padding:8px 16px;font-size:14px}
-  .btn.danger{background:#3f1d1d;border:1px solid var(--bad);color:#fca5a5}
-  /* hero */
-  .hero{text-align:center;padding:72px 20px 56px;background:radial-gradient(circle at 50% 0%,#2a0a4a 0%,#07070c 62%)}
-  .hero h1{font-size:clamp(34px,6vw,58px);line-height:1.2}
-  .hero h1 span{color:var(--acc);text-shadow:0 0 30px var(--acc)}
-  .hero p{color:var(--mut);max-width:640px;margin:16px auto 0;font-size:18px}
-  .hero .cta{margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-  .badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px;color:var(--mut);font-size:14px}
-  .badges b{color:var(--gold)}
-  section{padding:56px 0}
-  h2{font-size:30px;margin-bottom:8px}
-  .sub{color:var(--mut);margin-bottom:28px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
-  .card h3{font-size:20px;margin-bottom:8px;color:#e9d5ff}
-  .card p{color:var(--mut)}
-  .price{font-size:28px;font-weight:900;color:#fff;margin:10px 0}
-  .price small{font-size:14px;color:var(--mut);font-weight:400}
-  .card ul{list-style:none;color:var(--mut);margin:12px 0 18px}
-  .card ul li{padding:4px 0}
-  .card ul li::before{content:"✓ ";color:var(--ok);font-weight:700}
-  .card.hot{border-color:var(--acc);box-shadow:0 0 30px rgba(168,85,247,.25)}
-  .tag{display:inline-block;background:var(--acc);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:10px}
-  /* gallery */
-  .gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-  .tile{height:170px;border-radius:16px;display:flex;align-items:flex-end;padding:16px;font-weight:700;border:1px solid var(--line)}
-  .t1{background:linear-gradient(135deg,#4c1d95,#0f0f1a)}
-  .t2{background:linear-gradient(135deg,#7c3aed,#1e1b4b)}
-  .t3{background:linear-gradient(135deg,#a855f7,#312e81)}
-  .t4{background:linear-gradient(135deg,#db2777,#1e1b4b)}
-  .t5{background:linear-gradient(135deg,#0891b2,#0f172a)}
-  .t6{background:linear-gradient(135deg,#f59e0b,#451a03)}
-  /* forms */
-  form label{display:block;font-size:14px;color:var(--mut);margin:14px 0 5px}
-  input,select,textarea{width:100%;background:#0c0c14;border:1px solid var(--line);color:#fff;border-radius:10px;padding:12px;font-size:15px;font-family:inherit}
-  input:focus,select:focus,textarea:focus{outline:2px solid var(--acc)}
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;max-width:560px;margin:0 auto}
-  .tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
-  .tabs button{background:#0c0c14;border:1px solid var(--line);color:var(--mut);padding:9px 16px;border-radius:999px;cursor:pointer;font-size:14px}
-  .tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-  .note{font-size:13px;color:var(--mut);margin-top:14px}
-  .msg{padding:12px;border-radius:10px;margin:12px 0;display:none;font-size:15px}
-  .msg.ok{display:block;background:#052e16;color:#86efac}
-  .msg.err{display:block;background:#450a0a;color:#fca5a5}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
-  th{color:var(--mut)}
-  .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
-  .pill.pending{background:#422006;color:#fbbf24}
-  .pill.done{background:#052e16;color:#86efac}
-  .dash{display:none}
-  .hidden{display:none!important}
-  footer{border-top:1px solid var(--line);padding:36px 0;text-align:center;color:#777}
-  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1e1b4b;border:1px solid var(--acc);padding:12px 22px;border-radius:999px;display:none;z-index:99}
-
-  /* streaming / starflix style */
-  .hero.stream{ text-align:left; padding:90px 0 70px; background:linear-gradient(90deg, rgba(7,7,12,.97) 30%, rgba(7,7,12,.35)), radial-gradient(circle at 80% 20%, #4c1d95 0%, #07070c 55%); }
-  .hero.stream .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
-  .hero.stream h1{font-size:clamp(36px,6vw,62px)}
-  .hero.stream p{max-width:560px;margin:16px 0 0}
-  .meta{color:var(--mut);font-size:14px;margin-top:12px}
-  .meta b{color:var(--gold)}
-  .row-title{font-size:22px;margin:34px 0 12px}
-  .row{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin}
-  .poster{flex:0 0 180px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card);cursor:pointer}
-  .poster .art{height:240px;display:flex;align-items:center;justify-content:center;font-size:44px}
-  .poster .info{padding:10px 12px}
-  .poster .info b{font-size:15px;display:block}
-  .poster .info small{color:var(--mut)}
-  .poster .info .acts{display:flex;gap:6px;margin-top:8px}
-  .poster .info .acts button{background:#1e1b4b;border:1px solid var(--line);color:#fff;border-radius:999px;padding:4px 10px;cursor:pointer;font-size:12px}
-  .searchbox{background:#0c0c14;border:1px solid var(--line);color:#fff;border-radius:999px;padding:8px 14px;font-size:14px;width:170px}
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
-  .modal.open{display:flex}
-  .modal .box{background:#12121c;border:1px solid var(--line);border-radius:18px;max-width:720px;width:100%;padding:20px}
-  .modal video{width:100%;border-radius:12px;background:#000}
-  @media(max-width:640px){.nav nav{order:3;width:100%}}
-</style>
+<title>Studio Black Light — Stories deserve the spotlight</title>
+<meta name="description" content="Studio Black Light is an independent entertainment publication covering cinema, anime, television and popular culture. Stories deserve the spotlight.">
+<meta property="og:title" content="Studio Black Light">
+<meta property="og:description" content="An independent entertainment publication covering cinema, anime, television and popular culture.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="data.js" defer></script>
+<script type="module" src="app.js"></script>
 </head>
 <body>
-<header>
-  <div class="wrap nav">
-    <div class="logo">SB<span>LIGHT</span></div>
-    <nav>
-      <a href="#stream">স্ট্রিমিং</a>
-      <a href="#services">সার্ভিস</a>
-      <a href="#packages">প্যাকেজ</a>
-      <a href="#gallery">গ্যালারি</a>
-      <a href="#booking">বুকিং</a>
-      <a href="#contact">যোগাযোগ</a>
+<header class="masthead">
+  <div class="wrap">
+    <div class="top">
+      <a class="wordmark" href="#/">STUDIO <em>BLACK LIGHT</em><small>Stories deserve the spotlight</small></a>
+      <span class="date-line" id="dateLine"></span>
+      <button class="menu-btn" id="menuBtn" aria-label="Open navigation">Menu ☰</button>
+    </div>
+    <nav class="mainnav" id="mainNav" aria-label="Main navigation">
+      <a href="#/">Home</a>
+      <a href="#/cinema">Cinema</a>
+      <a href="#/anime">Anime</a>
+      <a href="#/series">Series</a>
+      <a href="#/editorial">Editorial</a>
+      <a href="#/watchlist">Watchlist</a>
+      <span class="spacer"></span>
+      <span class="search-inline"><input id="navSearch" type="search" placeholder="Search titles…" aria-label="Search titles"></span>
+      <button class="btn ghost small" id="authBtn">Sign in</button>
     </nav>
-    <input class="searchbox" id="navSearch" placeholder="🔍 খুঁজুন…" oninput="filterTitles(this.value)">
-    <span id="authArea">
-      <button class="btn ghost small" onclick="showAuth('login')">লগইন</button>
-      <button class="btn small" onclick="showAuth('signup')">সাইন আপ</button>
-    </span>
-    <span id="userArea" class="hidden">
-      <span id="userName" style="color:#e9d5ff;margin-right:8px"></span>
-      <button class="btn ghost small" onclick="showDashboard()">ড্যাশবোর্ড</button>
-      <button class="btn ghost small" onclick="logout()">লগআউট</button>
-    </span>
   </div>
 </header>
 
-<div class="hero stream">
+<main id="app" class="wrap" aria-live="polite"></main>
+
+<section class="newsletter wrap" aria-label="Newsletter">
+  <p class="kicker">The Sunday Screening</p>
+  <h2>One email a week. The films and shows worth your evening.</h2>
+  <p>No hype, no spam — a short, considered letter from the editors every Sunday.</p>
+  <form id="newsForm" novalidate>
+    <input id="newsEmail" type="email" placeholder="Your email address" aria-label="Email address" required>
+    <button class="btn" type="submit">Subscribe</button>
+  </form>
+  <div id="newsMsg" class="msg" role="status"></div>
+</section>
+
+<footer>
   <div class="wrap">
-    <span class="tag">SBLIGHT ORIGINAL</span>
-    <h1>ব্ল্যাক লাইট <span>নাইটস</span></h1>
-    <p>অন্ধকার শহরে আলোর খোঁজে এক ফটোগ্রাফারের গল্প — SBLIGHT-এর প্রথম অরিজিনাল শর্ট ফিল্ম। নিওন আলো, রহস্য আর এক অপ্রত্যাশিত মোড়।</p>
-    <div class="meta"><b>★ 4.9</b> &nbsp; 2026 &nbsp;•&nbsp; শর্ট ফিল্ম &nbsp;•&nbsp; 18 মিনিট &nbsp;•&nbsp; বাংলা</div>
-    <div class="cta" style="justify-content:flex-start">
-      <button class="btn" onclick="playTitle(1)">▶️ এখনই দেখুন</button>
-      <button class="btn ghost" onclick="addToList(1)">+ আমার তালিকায়</button>
-      <a class="btn ghost" href="#booking">স্টুডিও বুক করুন</a>
+    <div class="cols">
+      <div>
+        <p class="wordmark" style="font-size:20px">STUDIO <em>BLACK LIGHT</em></p>
+        <p style="margin-top:12px;max-width:34ch">An independent digital entertainment publication covering cinema, anime, television, films, storytelling and popular culture.</p>
+        <p style="margin-top:12px">“Stories deserve the spotlight.”</p>
+      </div>
+      <div><h4>Sections</h4><a href="#/cinema">Cinema</a><a href="#/anime">Anime</a><a href="#/series">Series</a><a href="#/editorial">Editorial</a></div>
+      <div><h4>Discover</h4><a href="#/search">Search</a><a href="#/watchlist">Watchlist</a><a href="#/account">Your account</a></div>
+      <div><h4>About</h4><a href="#/editorial">About the editors</a><a href="#/">Contact</a><a href="https://github.com/mominur0002007-oss">GitHub</a></div>
     </div>
+    <div class="fine"><span>© <span id="year">2026</span> Studio Black Light. All rights reserved.</span><span>Anime data: AniList · Editorial scores are SBL's own.</span></div>
   </div>
-</div>
+</footer>
 
-<main class="wrap">
-
-  <section id="stream">
-    <div class="tabs" style="margin-top:10px">
-      <button class="on" onclick="setCat('all',this)">সব</button>
-      <button onclick="setCat('movie',this)">মুভি</button>
-      <button onclick="setCat('series',this)">সিরিজ</button>
-      <button onclick="setCat('short',this)">শর্টস</button>
-      <button onclick="setCat('mylist',this)">আমার তালিকা</button>
-    </div>
-    <div id="rows"></div>
-    <p class="sub" id="noResult" style="display:none">কিছু পাওয়া যায়নি — অন্য কিছু খুঁজে দেখুন।</p>
-  </section>
-  <section id="services">
-    <h2>আমাদের সার্ভিস</h2>
-    <p class="sub">যা যা করতে পারি — প্রতিটা সার্ভিসেই প্রফেশনাল আলো আর এডিটিং থাকবে।</p>
-    <div class="grid">
-      <div class="card"><h3>📸 ফটো স্টুডিও</h3><p>পোর্ট্রেট, প্রোডাক্ট, ফ্যাশন আর ইভেন্ট ফটোগ্রাফি। ব্ল্যাক লাইটের বিশেষ আলোয় অন্যরকম ছবি।</p></div>
-      <div class="card"><h3>💡 লাইটিং ডিজাইন</h3><p>স্টুডিও লাইট, ব্ল্যাক লাইট আর মুড লাইটিং — বিয়ে, ইভেন্ট বা স্টেজের জন্য।</p></div>
-      <div class="card"><h3>🎬 ভিডিও ও কনটেন্ট</h3><p>শর্ট ভিডিও, রিলস, ইউটিউব শুট আর প্রোডাক্ট ভিডিওর জন্য পুরো সেটআপ।</p></div>
-      <div class="card"><h3>🎨 ফটো এডিটিং</h3><p>কালার গ্রেডিং, রিটাচিং আর প্রিমিয়াম এডিট — ২৪ ঘণ্টার মধ্যে ডেলিভারি।</p></div>
-    </div>
-  </section>
-
-  <section id="packages">
-    <h2>প্যাকেজ ও প্রাইস</h2>
-    <p class="sub">বাজেট অনুযায়ী বেছে নিন — বুকিং করতে লগইন করতে হবে।</p>
-    <div class="grid">
-      <div class="card">
-        <h3>বেসিক</h3>
-        <div class="price">৳৯৯৯ <small>/ শুট</small></div>
-        <ul><li>১ ঘণ্টা স্টুডিও</li><li>২০টি এডিটেড ছবি</li><li>১টি লাইট সেটআপ</li><li>অনলাইন ডেলিভারি</li></ul>
-        <button class="btn ghost" onclick="pickPackage('বেসিক — ৳৯৯৯')">বুক করুন</button>
-      </div>
-      <div class="card hot">
-        <span class="tag">সবচেয়ে জনপ্রিয়</span>
-        <h3>স্ট্যান্ডার্ড</h3>
-        <div class="price">৳২,৪৯৯ <small>/ শুট</small></div>
-        <ul><li>৩ ঘণ্টা স্টুডিও</li><li>৬০টি এডিটেড ছবি</li><li>ব্ল্যাক লাইট সেটআপ</li><li>১টি শর্ট ভিডিও</li><li>২৪ ঘণ্টায় ডেলিভারি</li></ul>
-        <button class="btn" onclick="pickPackage('স্ট্যান্ডার্ড — ৳২,৪৯৯')">বুক করুন</button>
-      </div>
-      <div class="card">
-        <h3>প্রিমিয়াম</h3>
-        <div class="price">৳৪,৯৯৯ <small>/ ইভেন্ট</small></div>
-        <ul><li>সারাদিন শুট</li><li>আনলিমিটেড ছবি</li><li>ফুল লাইটিং ডিজাইন</li><li>ভিডিও + রিলস প্যাক</li><li>প্রিন্টেড অ্যালবাম</li></ul>
-        <button class="btn ghost" onclick="pickPackage('প্রিমিয়াম — ৳৪,৯৯৯')">বুক করুন</button>
-      </div>
-    </div>
-  </section>
-
-  <section id="gallery">
-    <h2>গ্যালারি</h2>
-    <p class="sub">আমাদের কাজের ধরন — ব্ল্যাক লাইট, পোর্ট্রেট, প্রোডাক্ট আর ইভেন্ট।</p>
-    <div class="gal">
-      <div class="tile t1">🖤 ব্ল্যাক লাইট পোর্ট্রেট</div>
-      <div class="tile t2">💜 নিওন মুড শুট</div>
-      <div class="tile t3">📦 প্রোডাক্ট ফটোগ্রাফি</div>
-      <div class="tile t4">💍 ইভেন্ট ও বিয়ে</div>
-      <div class="tile t5">🎥 রিলস ও ভিডিও</div>
-      <div class="tile t6">🌟 স্টেজ লাইটিং</div>
-    </div>
-  </section>
-
-  <!-- AUTH -->
-  <section id="auth">
-    <div class="panel">
-      <div class="tabs">
-        <button id="tab-signup" onclick="showAuth('signup')">সাইন আপ</button>
-        <button id="tab-login" onclick="showAuth('login')">লগইন</button>
-        <button id="tab-admin" onclick="showAuth('admin')">অ্যাডমিন লগইন</button>
-      </div>
-      <div id="authMsg" class="msg"></div>
-
-      <form id="form-signup" onsubmit="return doSignup(event)">
-        <h3>নতুন অ্যাকাউন্ট খুলুন</h3>
-        <label>আপনার নাম</label><input id="su-name" required placeholder="যেমন: মমিনুর ইসলাম">
-        <label>ইমেইল</label><input id="su-email" type="email" required placeholder="you@example.com">
-        <label>ফোন</label><input id="su-phone" placeholder="01XXXXXXXXX">
-        <label>পাসওয়ার্ড</label><input id="su-pass" type="password" required minlength="6" placeholder="কমপক্ষে ৬ অক্ষর">
-        <br><button class="btn" style="width:100%;margin-top:16px" type="submit">অ্যাকাউন্ট তৈরি করুন</button>
-        <p class="note">অ্যাকাউন্ট আর বুকিং এখন Firebase সার্ভারে সংরক্ষিত হয় — যেকোনো ডিভাইস থেকে লগইন করলেই দেখা যাবে।</p>
-      </form>
-
-      <form id="form-login" class="hidden" onsubmit="return doLogin(event)">
-        <h3>লগইন করুন</h3>
-        <label>ইমেইল</label><input id="li-email" type="email" required placeholder="you@example.com">
-        <label>পাসওয়ার্ড</label><input id="li-pass" type="password" required>
-        <br><button class="btn" style="width:100%;margin-top:16px" type="submit">লগইন</button>
-        <p class="note">অ্যাকাউন্ট নেই? উপরে <b>সাইন আপ</b> ট্যাবে চাপ দিন।</p>
-      </form>
-
-      <form id="form-admin" class="hidden" onsubmit="return doAdmin(event)">
-        <h3>অ্যাডমিন লগইন</h3>
-        <label>অ্যাডমিন ইমেইল</label><input id="ad-email" type="email" required placeholder="admin@sblight.com">
-        <label>অ্যাডমিন পাসওয়ার্ড</label><input id="ad-pass" type="password" required>
-        <br><button class="btn" style="width:100%;margin-top:16px" type="submit">অ্যাডমিন প্যানেলে ঢুকুন</button>
-        <p class="note">প্রথমবার: সাইন আপ ট্যাব থেকে <b>admin@sblight.com</b> দিয়ে অ্যাকাউন্ট খুলুন (পাসওয়ার্ড কমপক্ষে ৬ অক্ষর), তারপর এখানে লগইন করুন।</p>
-      </form>
-    </div>
-  </section>
-
-  <!-- BOOKING -->
-  <section id="booking">
-    <div class="panel">
-      <h2 style="font-size:24px">বুকিং ফর্ম</h2>
-      <p class="sub">বুকিং দিতে আগে লগইন / সাইন আপ করতে হবে।</p>
-      <div id="bookMsg" class="msg"></div>
-      <form onsubmit="return doBooking(event)">
-        <label>সার্ভিস</label>
-        <select id="bk-service">
-          <option>ফটো স্টুডিও</option><option>লাইটিং ডিজাইন</option>
-          <option>ভিডিও ও কনটেন্ট</option><option>ফটো এডিটিং</option>
-        </select>
-        <label>প্যাকেজ</label>
-        <select id="bk-package">
-          <option>বেসিক — ৳৯৯৯</option><option>স্ট্যান্ডার্ড — ৳২,৪৯৯</option><option>প্রিমিয়াম — ৳৪,৯৯৯</option>
-        </select>
-        <label>তারিখ</label><input id="bk-date" type="date" required>
-        <label>সময়</label>
-        <select id="bk-time"><option>সকাল ১০টা</option><option>দুপুর ২টা</option><option>বিকেল ৪টা</option><option>সন্ধ্যা ৭টা</option></select>
-        <label>বিস্তারিত (ঐচ্ছিক)</label><textarea id="bk-note" rows="3" placeholder="যেমন: জন্মদিনের শুট, ১০ জন থাকবে…"></textarea>
-        <br><button class="btn" style="width:100%;margin-top:16px" type="submit">বুকিং নিশ্চিত করুন</button>
-      </form>
-    </div>
-  </section>
-
-  <!-- USER DASHBOARD -->
-  <section id="userDash" class="dash">
-    <div class="panel" style="max-width:820px">
-      <h2 style="font-size:24px">আমার ড্যাশবোর্ড</h2>
-      <p class="sub" id="dashWelcome"></p>
-      <h3>আমার বুকিং</h3>
-      <div id="myBookings"></div>
-    </div>
-  </section>
-
-  <!-- ADMIN DASHBOARD -->
-  <section id="adminDash" class="dash">
-    <div class="panel" style="max-width:820px">
-      <h2 style="font-size:24px">অ্যাডমিন প্যানেল</h2>
-      <p class="sub">সব ইউজার আর বুকিং এখানে দেখা ও পরিচালনা করা যাবে।</p>
-      <div class="grid" style="margin-bottom:20px">
-        <div class="card"><h3 id="statUsers">0</h3><p>মোট ইউজার</p></div>
-        <div class="card"><h3 id="statBookings">0</h3><p>মোট বুকিং</p></div>
-        <div class="card"><h3 id="statPending">0</h3><p>অপেক্ষমান বুকিং</p></div>
-      </div>
-      <h3>সব বুকিং</h3>
-      <div id="allBookings" style="overflow-x:auto"></div>
-      <h3 style="margin-top:24px">সব ইউজার</h3>
-      <div id="allUsers" style="overflow-x:auto"></div>
-      <br><button class="btn danger small" onclick="logout()">অ্যাডমিন লগআউট</button>
-    </div>
-  </section>
-
-  <section id="contact">
-    <div class="panel" style="text-align:center">
-      <h2 style="font-size:24px">যোগাযোগ</h2>
-      <p class="sub">প্রশ্ন থাকলে সরাসরি যোগাযোগ করুন।</p>
-      <p>📧 ইমেইল: <a href="mailto:mominur0002007@gmail.com">mominur0002007@gmail.com</a></p>
-      <p>💻 GitHub: <a href="https://github.com/mominur0002007-oss">mominur0002007-oss</a></p>
-      <p>🕙 খোলা থাকে: প্রতিদিন সকাল ১০টা — রাত ৯টা</p>
-    </div>
-  </section>
-</main>
-
-
-<div class="modal" id="playerModal" onclick="if(event.target===this)closePlayer()">
+<div class="modal" id="authModal" role="dialog" aria-label="Sign in or sign up">
   <div class="box">
-    <h3 id="playerTitle" style="margin-bottom:6px"></h3>
-    <p class="sub" id="playerMeta" style="margin-bottom:12px"></p>
-    <video id="playerVideo" controls playsinline src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"></video>
-    <p class="note">ডেমো ভিডিও — SBLIGHT অরিজিনালগুলোর সম্পূর্ণ ভার্সন শীঘ্রই আসছে।</p>
-    <br><button class="btn ghost" onclick="closePlayer()">বন্ধ করুন</button>
+    <div class="tabs">
+      <button id="tab-login" class="on" onclick="document.getElementById('form-login').classList.remove('hidden');document.getElementById('form-signup').classList.add('hidden');this.classList.add('on');document.getElementById('tab-signup').classList.remove('on')">Log in</button>
+      <button id="tab-signup" onclick="document.getElementById('form-signup').classList.remove('hidden');document.getElementById('form-login').classList.add('hidden');this.classList.add('on');document.getElementById('tab-login').classList.remove('on')">Sign up</button>
+      <button class="ghost" style="margin-left:auto" onclick="document.getElementById('authModal').classList.remove('open')">✕</button>
+    </div>
+    <div id="authMsg" class="msg" role="status"></div>
+    <form id="form-login">
+      <label>Email</label><input id="li-email" type="email" required>
+      <label>Password</label><input id="li-pass" type="password" required>
+      <br><button class="btn" style="width:100%;margin-top:16px" type="submit">Log in</button>
+      <p class="note">Admin: sign up first as admin@sblight.com, then log in here — the account is recognised as admin.</p>
+    </form>
+    <form id="form-signup" class="hidden">
+      <label>Your name</label><input id="su-name" required>
+      <label>Email</label><input id="su-email" type="email" required>
+      <label>Password</label><input id="su-pass" type="password" required minlength="6" placeholder="At least 6 characters">
+      <br><button class="btn" style="width:100%;margin-top:16px" type="submit">Create account</button>
+      <p class="note">Accounts are stored securely with Firebase Authentication.</p>
+    </form>
   </div>
 </div>
-<footer>© 2026 SBLIGHT — Studio Black Light · GitHub Pages-এ হোস্ট করা</footer>
-<div id="toast"></div>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, addDoc, getDoc, getDocs, query, where, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyBFGyn7umKJxiDmCawQwbPPhNfuU7RdC3g",
-  authDomain: "sblight.firebaseapp.com",
-  projectId: "sblight",
-  storageBucket: "sblight.firebasestorage.app",
-  messagingSenderId: "282434849415",
-  appId: "1:282434849415:web:6f0ab3491f8edb79d9c622"
-};
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const ADMIN_EMAIL = "admin@sblight.com";
-
-const $ = id => document.getElementById(id);
-let profile = null; // {name,email,role,uid}
-
-function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",3500)}
-function showMsg(id,txt,ok){const e=$(id);e.textContent=txt;e.className="msg "+(ok?"ok":"err")}
-function fbErr(e){
-  if(!e || !e.code) return "কিছু একটা ভুল হয়েছে, আবার চেষ্টা করুন।";
-  if(e.code==="auth/email-already-in-use") return "এই ইমেইলে অ্যাকাউন্ট আছে — লগইন করুন।";
-  if(e.code==="auth/invalid-credential"||e.code==="auth/wrong-password"||e.code==="auth/user-not-found") return "ইমেইল বা পাসওয়ার্ড ভুল।";
-  if(e.code==="auth/weak-password") return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
-  if(e.code==="auth/invalid-email") return "সঠিক ইমেইল দিন।";
-  if(e.code==="permission-denied") return "ডাটাবেসের অনুমতি নেই — অ্যাডমিনকে Firestore Rules চালু করতে বলুন।";
-  return e.message || "কিছু একটা ভুল হয়েছে।";
-}
-window.showAuth = function(tab){
-  document.querySelectorAll("#auth .panel form").forEach(f=>f.classList.add("hidden"));
-  ["signup","login","admin"].forEach(t=>$("tab-"+t).classList.remove("on"));
-  $("form-"+tab).classList.remove("hidden");$("tab-"+tab).classList.add("on");
-  document.getElementById("auth").scrollIntoView({behavior:"smooth"});
-};
-function refreshAuth(){
-  const u = profile;
-  $("authArea").classList.toggle("hidden",!!u);
-  $("userArea").classList.toggle("hidden",!u);
-  if(u) $("userName").textContent = "👤 "+u.name+(u.role==="admin"?" (অ্যাডমিন)":"");
-}
-window.doSignup = async function(e){
-  e.preventDefault();
-  const name=$("su-name").value.trim(), email=$("su-email").value.trim().toLowerCase(), phone=$("su-phone").value.trim(), pass=$("su-pass").value;
-  try{
-    const cred = await createUserWithEmailAndPassword(auth, email, pass);
-    const role = email===ADMIN_EMAIL ? "admin" : "user";
-    await setDoc(doc(db,"users",cred.user.uid), {name, email, phone, role, createdAt: serverTimestamp()});
-    profile = {uid:cred.user.uid, name, email, role};
-    showMsg("authMsg","অ্যাকাউন্ট তৈরি হয়েছে — স্বাগতম, "+name+"! আপনার তথ্য এখন Firebase সার্ভারে সংরক্ষিত।",true);
-    refreshAuth(); showDashboard();
-  }catch(err){ showMsg("authMsg", fbErr(err), false); }
-  return false;
-};
-window.doLogin = async function(e){
-  e.preventDefault();
-  const email=$("li-email").value.trim().toLowerCase(), pass=$("li-pass").value;
-  try{
-    const cred = await signInWithEmailAndPassword(auth, email, pass);
-    await loadProfile(cred.user);
-    showMsg("authMsg","লগইন সফল — স্বাগতম, "+(profile?profile.name:"")+"!",true);
-    refreshAuth(); showDashboard();
-  }catch(err){ showMsg("authMsg", fbErr(err), false); }
-  return false;
-};
-window.doAdmin = async function(e){
-  e.preventDefault();
-  const email=$("ad-email").value.trim().toLowerCase(), pass=$("ad-pass").value;
-  if(email!==ADMIN_EMAIL){ showMsg("authMsg","শুধু অ্যাডমিন ইমেইল দিয়ে এখানে লগইন করা যাবে।",false); return false; }
-  try{
-    const cred = await signInWithEmailAndPassword(auth, email, pass);
-    await loadProfile(cred.user);
-    if(profile.role!=="admin"){ showMsg("authMsg","এই অ্যাকাউন্ট অ্যাডমিন নয়।",false); return false; }
-    showMsg("authMsg","অ্যাডমিন লগইন সফল!",true);
-    refreshAuth(); showDashboard();
-  }catch(err){ showMsg("authMsg", fbErr(err)+" — অ্যাডমিন অ্যাকাউন্ট না থাকলে প্রথমে সাইন আপ ট্যাব থেকে admin@sblight.com দিয়ে অ্যাকাউন্ট খুলুন।", false); }
-  return false;
-};
-async function loadProfile(user){
-  const snap = await getDoc(doc(db,"users",user.uid));
-  if(snap.exists()){ profile = {uid:user.uid, ...snap.data()}; }
-  else{
-    const role = user.email===ADMIN_EMAIL ? "admin" : "user";
-    profile = {uid:user.uid, name:user.email.split("@")[0], email:user.email, role};
-    await setDoc(doc(db,"users",user.uid), profile);
-  }
-}
-window.logout = async function(){
-  await signOut(auth); profile=null;
-  $("userDash").style.display="none";$("adminDash").style.display="none";
-  refreshAuth(); toast("লগআউট হয়েছে"); window.scrollTo({top:0,behavior:"smooth"});
-};
-window.pickPackage = function(p){
-  const pkg=$("bk-package");
-  for(let i=0;i<pkg.options.length;i++) if(pkg.options[i].text===p) pkg.selectedIndex=i;
-  document.getElementById("booking").scrollIntoView({behavior:"smooth"});
-  if(!profile) toast("বুকিং দিতে আগে সাইন আপ / লগইন করুন");
-};
-window.doBooking = async function(e){
-  e.preventDefault();
-  if(!profile){ showMsg("bookMsg","বুকিং দিতে আগে লগইন / সাইন আপ করুন।",false); 
-const TITLES = [
-  {id:1, title:"ব্ল্যাক লাইট নাইটস", cat:"movie", year:2026, dur:"18 মিনিট", rating:"4.9", grad:"linear-gradient(135deg,#4c1d95,#0f0f1a)", emoji:"🌃", desc:"অন্ধকার শহরে আলোর খোঁজে এক ফটোগ্রাফারের গল্প।"},
-  {id:2, title:"নিওন শহর", cat:"series", year:2026, dur:"সিজন ১ • 6 পর্ব", rating:"4.8", grad:"linear-gradient(135deg,#7c3aed,#1e1b4b)", emoji:"💜", desc:"নিওন আলোর শহরে তিন বন্ধুর রাতের অভিযান।"},
-  {id:3, title:"আলোর কারিগর", cat:"series", year:2026, dur:"সিজন ১ • 4 পর্ব", rating:"4.7", grad:"linear-gradient(135deg,#0891b2,#0f172a)", emoji:"💡", desc:"লাইটিং ডিজাইনারদের কাজের পেছনের গল্প।"},
-  {id:4, title:"পোর্ট্রেট: মায়া", cat:"short", year:2026, dur:"6 মিনিট", rating:"4.9", grad:"linear-gradient(135deg,#db2777,#1e1b4b)", emoji:"📸", desc:"একটি পোর্ট্রেট শুটের ৬ মিনিটের কবিতা।"},
-  {id:5, title:"রিলস: ঢাকা রাত", cat:"short", year:2026, dur:"2 মিনিট", rating:"4.6", grad:"linear-gradient(135deg,#f59e0b,#451a03)", emoji:"🎬", desc:"রাতের ঢাকার নিওন রিলস।"},
-  {id:6, title:"স্টেজ লাইট", cat:"movie", year:2025, dur:"24 মিনিট", rating:"4.7", grad:"linear-gradient(135deg,#a855f7,#312e81)", emoji:"🌟", desc:"একটি কনসার্টের আলো কীভাবে মঞ্চ বদলে দেয়।"},
-  {id:7, title:"প্রোডাক্ট স্টোরি", cat:"short", year:2026, dur:"4 মিনিট", rating:"4.5", grad:"linear-gradient(135deg,#059669,#022c22)", emoji:"📦", desc:"প্রোডাক্ট ফটোগ্রাফির শর্ট ডকুমেন্টারি।"},
-  {id:8, title:"অন্ধকারে রঙ", cat:"movie", year:2026, dur:"15 মিনিট", rating:"4.8", grad:"linear-gradient(135deg,#e11d48,#1e1b4b)", emoji:"🎨", desc:"ব্ল্যাক লাইটে আঁকা ছবির গল্প।"},
-];
-let curCat = "all", curQuery = "";
-function myListIds(){ try{ return JSON.parse(localStorage.getItem("sblight_mylist")||"[]"); }catch(e){ return []; } }
-function renderRows(){
-  const list = TITLES.filter(t => (curCat==="all" || (curCat==="mylist" ? myListIds().includes(t.id) : t.cat===curCat)) && t.title.toLowerCase().includes(curQuery.toLowerCase()));
-  $("noResult").style.display = list.length ? "none" : "block";
-  const groups = curCat==="all" ? [["🔥 ট্রেন্ডিং এখন", TITLES.slice(0,4)], ["🎬 SBLIGHT অরিজিনাল", TITLES], ["⚡ শর্টস ও রিলস", TITLES.filter(t=>t.cat==="short")]] : [["", list]];
-  $("rows").innerHTML = groups.map(([h, items]) => items.length ? "<h3 class='row-title'>"+h+"</h3><div class='row'>"+items.map(cardHtml).join("")+"</div>" : "").join("");
-}
-function cardHtml(t){
-  return "<div class='poster' onclick='playTitle("+t.id+")'><div class='art' style='background:"+t.grad+"'>"+t.emoji+"</div><div class='info'><b>"+t.title+"</b><small>★ "+t.rating+" • "+t.year+" • "+t.dur+"</small><div class='acts'><button onclick='event.stopPropagation();playTitle("+t.id+")'>▶️ দেখুন</button><button onclick='event.stopPropagation();addToList("+t.id+")'>+ তালিকা</button></div></div></div>";
-}
-window.playTitle = function(id){
-  const t = TITLES.find(x=>x.id===id); if(!t) return;
-  $("playerTitle").textContent = t.title;
-  $("playerMeta").textContent = "★ "+t.rating+" • "+t.year+" • "+t.dur+" — "+t.desc;
-  $("playerModal").classList.add("open");
-  const v = $("playerVideo"); v.currentTime = 0; v.play().catch(()=>{});
-};
-window.closePlayer = function(){ $("playerModal").classList.remove("open"); const v=$("playerVideo"); v.pause(); };
-window.addToList = function(id){
-  let l = myListIds();
-  if(l.includes(id)){ l = l.filter(x=>x!==id); toast("তালিকা থেকে সরানো হয়েছে"); }
-  else { l.push(id); toast("আমার তালিকায় যোগ হয়েছে"); }
-  localStorage.setItem("sblight_mylist", JSON.stringify(l)); renderRows();
-};
-window.setCat = function(c, btn){
-  curCat = c;
-  document.querySelectorAll("#stream .tabs button").forEach(b=>b.classList.remove("on"));
-  if(btn) btn.classList.add("on");
-  renderRows();
-};
-window.filterTitles = function(q){ curQuery = q; renderRows(); };
-renderRows();
-
-showAuth("signup"); return false; }
-  try{
-    await addDoc(collection(db,"bookings"), {uid:profile.uid, user:profile.email, name:profile.name, service:$("bk-service").value, package:$("bk-package").value, date:$("bk-date").value, time:$("bk-time").value, note:$("bk-note").value, status:"অপেক্ষমান", createdAt: serverTimestamp()});
-    showMsg("bookMsg","বুকিং জমা হয়েছে! "+$("bk-service").value+" — "+$("bk-date").value+" "+$("bk-time").value+"। অ্যাডমিন শীঘ্রই নিশ্চিত করবেন।",true);
-    e.target.reset(); showDashboard();
-  }catch(err){ showMsg("bookMsg", fbErr(err), false); }
-  return false;
-};
-window.showDashboard = async function(){
-  if(!profile) return;
-  $("userDash").style.display="none";$("adminDash").style.display="none";
-  try{
-    if(profile.role==="admin"){
-      $("adminDash").style.display="block";
-      const usersSnap = await getDocs(collection(db,"users"));
-      const booksSnap = await getDocs(collection(db,"bookings"));
-      const users = usersSnap.docs.map(d=>d.data());
-      const books = booksSnap.docs.map(d=>({id:d.id, ...d.data()}));
-      $("statUsers").textContent = users.length;
-      $("statBookings").textContent = books.length;
-      $("statPending").textContent = books.filter(b=>b.status==="অপেক্ষমান").length;
-      $("allBookings").innerHTML = books.length ? ("<table><tr><th>নাম</th><th>সার্ভিস / প্যাকেজ</th><th>তারিখ</th><th>অবস্থা</th><th></th></tr>"+books.map(b=>"<tr><td>"+esc(b.name)+"<br><small>"+esc(b.user)+"</small></td><td>"+esc(b.service)+"<br><small>"+esc(b.package)+"</small></td><td>"+esc(b.date||"")+"<br><small>"+esc(b.time||"")+"</small></td><td><span class='pill "+(b.status==="অপেক্ষমান"?"pending":"done")+"'>"+esc(b.status)+"</span></td><td><button class='btn small' onclick='setStatus(\""+b.id+"\",\"নিশ্চিত\")'>নিশ্চিত</button> <button class='btn danger small' onclick='delBooking(\""+b.id+"\")'>মুছুন</button></td></tr>").join("")+"</table>") : "<p>এখনো কোনো বুকিং নেই।</p>";
-      $("allUsers").innerHTML = users.length ? ("<table><tr><th>নাম</th><th>ইমেইল</th><th>ফোন</th></tr>"+users.map(x=>"<tr><td>"+esc(x.name)+"</td><td>"+esc(x.email)+"</td><td>"+esc(x.phone||"—")+"</td></tr>").join("")+"</table>") : "<p>এখনো কোনো ইউজার নেই।</p>";
-      $("adminDash").scrollIntoView({behavior:"smooth"});
-    }else{
-      $("userDash").style.display="block";
-      $("dashWelcome").textContent = "স্বাগতম, "+profile.name+" ("+profile.email+")";
-      const q = query(collection(db,"bookings"), where("uid","==",profile.uid));
-      const snap = await getDocs(q);
-      const mine = snap.docs.map(d=>d.data());
-      $("myBookings").innerHTML = mine.length ? ("<table><tr><th>সার্ভিস</th><th>তারিখ</th><th>অবস্থা</th></tr>"+mine.map(b=>"<tr><td>"+esc(b.service)+"<br><small>"+esc(b.package)+"</small></td><td>"+esc(b.date||"")+" "+esc(b.time||"")+"</td><td><span class='pill "+(b.status==="অপেক্ষমান"?"pending":"done")+"'>"+esc(b.status)+"</span></td></tr>").join("")+"</table>") : "<p>আপনার এখনো কোনো বুকিং নেই — উপরে বুকিং ফর্ম থেকে বুক করুন।</p>";
-      $("userDash").scrollIntoView({behavior:"smooth"});
-    }
-  }catch(err){ toast(fbErr(err)); }
-};
-window.setStatus = async function(id,s){ await updateDoc(doc(db,"bookings",id),{status:s}); showDashboard(); toast("বুকিং নিশ্চিত হয়েছে"); };
-window.delBooking = async function(id){ if(!confirm("এই বুকিংটি মুছে ফেলবেন?")) return; await deleteDoc(doc(db,"bookings",id)); showDashboard(); };
-function esc(s){ return String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-
-showAuth("signup");
-onAuthStateChanged(auth, async (user)=>{
-  if(user){ await loadProfile(user); refreshAuth(); }
-  else { profile=null; refreshAuth(); }
-});
+<div id="toast" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a1a1a;border:1px solid #C9C9C4;padding:12px 22px;display:none;z-index:99;font-size:14px"></div>
+<script>
+  document.getElementById("dateLine").textContent = new Date().toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
 </script>
-
 </body>
 </html>
