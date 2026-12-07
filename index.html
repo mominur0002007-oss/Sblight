@@ -59,6 +59,12 @@
   footer .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:16px}
   footer a{color:#777;display:block;padding:3px 0}
   .hidden{display:none!important}
+  body{padding-bottom:70px}
+  .bottombar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#0f0f0f;border-top:1px solid #222;display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+  .bottombar a{display:flex;flex-direction:column;align-items:center;gap:2px;color:#aaa;font-size:11px;padding:4px 8px;min-width:56px}
+  .bottombar a .ic{font-size:22px;line-height:1}
+  .bottombar a.on{color:#fff}
+  .bottombar a.on .ic{color:#E50914}
   @media(max-width:700px){nav{display:none}nav.open{display:flex;flex-direction:column;position:absolute;top:60px;left:0;right:0;background:#141414;padding:16px} .menu{display:block!important} footer .cols{grid-template-columns:1fr 1fr}}
   .menu{display:none;background:none;border:1px solid #555;color:#fff;padding:7px 12px;border-radius:4px;cursor:pointer}
 </style>
@@ -66,15 +72,6 @@
 <body>
 <header id="hdr">
   <div class="logo" onclick="go('home')">STARFLIX</div>
-  <button class="menu" onclick="document.querySelector('nav').classList.toggle('open')">☰ Menu</button>
-  <nav id="nav">
-    <a href="#home" data-r="home" class="on">Home</a>
-    <a href="#movies" data-r="movies">Movies</a>
-    <a href="#series" data-r="series">TV Shows</a>
-    <a href="#anime" data-r="anime">Anime</a>
-    <a href="#mylist" data-r="mylist">My List</a>
-    <a href="#admin" data-r="admin">Admin</a>
-  </nav>
   <span class="spacer"></span>
   <input class="search" id="navSearch" placeholder="🔍 Titles, genres…" aria-label="Search">
   <span id="authArea"><button class="btn small" onclick="openAuth('login')">Sign In</button></span>
@@ -83,6 +80,13 @@
 
 <main id="app"></main>
 
+<nav class="bottombar" aria-label="Bottom navigation">
+  <a href="#home" data-r="home" class="on"><span class="ic">🏠</span>Home</a>
+  <a href="#movies" data-r="movies"><span class="ic">🎬</span>Movies</a>
+  <a href="#series" data-r="series"><span class="ic">📺</span>TV Shows</a>
+  <a href="#anime" data-r="anime"><span class="ic">🎌</span>Anime</a>
+  <a href="#mylist" data-r="mylist"><span class="ic">📋</span>My List</a>
+</nav>
 <footer>
   <p style="color:#999">Questions? Contact us.</p>
   <div class="cols">
@@ -157,7 +161,7 @@ function row(title, list){
 }
 function render(){
   const appEl = $("app");
-  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on", a.dataset.r===routeName));
+  document.querySelectorAll(".bottombar a").forEach(a=>a.classList.toggle("on", a.dataset.r===routeName));
   if(routeName==="home"){
     const f = titles[0];
     appEl.innerHTML = `
