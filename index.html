@@ -27,7 +27,7 @@
   [data-theme="light"] .search{background:#fff;border-color:#ccc;color:#111}
   [data-theme="light"] .hero{background:linear-gradient(90deg,rgba(245,245,245,.95) 25%,rgba(245,245,245,.2)),#e5e5e5}
   a{color:#fff;text-decoration:none}
-  header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:28px;padding:14px 4%;background:linear-gradient(#000 0%,transparent 100%);transition:background .3s}
+  header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 4%;background:linear-gradient(#000 0%,transparent 100%);transition:background .3s}
   header.solid{background:#141414}
   .logo{color:#E50914;font-size:28px;font-weight:900;letter-spacing:2px;cursor:pointer}
   nav{display:flex;gap:20px;font-size:14px}
@@ -96,6 +96,41 @@
   .bottombar a .ic{font-size:22px;line-height:1}
   .bottombar a.on{color:#fff}
   .bottombar a.on .ic{color:#E50914}
+
+  /* --- phone fit --- */
+  @media(max-width:700px){
+    header{flex-wrap:wrap;gap:10px;padding:10px 4%}
+    .logo{font-size:22px}
+    .search-wrap{order:3;flex:1 1 100%;width:100%}
+    .search-wrap:focus-within{width:100%}
+    .settings-btn span{display:none}
+    .settings-btn{padding:7px 9px}
+    .btn.small{padding:6px 10px;font-size:12px}
+    .hero{min-height:60vh;padding:100px 4% 40px}
+    .hero h1{font-size:34px}
+    .hero p{font-size:16px}
+    .hero .cta .btn{padding:10px 16px;font-size:14px}
+    section{padding:20px 4%}
+    h2{font-size:19px}
+    .card{flex:0 0 150px}
+    .card .art{height:210px;font-size:40px}
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .grid .card .art{height:190px}
+    .panel{padding:20px;margin:12px auto}
+    .modal .box{padding:18px}
+    .modal video,.modal iframe{min-height:200px}
+    .bottombar a{font-size:10px;min-width:0;flex:1}
+    .bottombar a .ic svg{width:20px;height:20px}
+    footer .cols{grid-template-columns:1fr 1fr}
+    .theme-opt{flex-direction:column}
+    .filters select,.filters input{width:100%}
+  }
+  @media(max-width:380px){
+    .grid{grid-template-columns:1fr 1fr}
+    .card{flex:0 0 140px}
+    .logo{font-size:19px}
+  }
+
   @media(max-width:700px){nav{display:none}nav.open{display:flex;flex-direction:column;position:absolute;top:60px;left:0;right:0;background:#141414;padding:16px} .menu{display:block!important} footer .cols{grid-template-columns:1fr 1fr}}
   .menu{display:none;background:none;border:1px solid #555;color:#fff;padding:7px 12px;border-radius:4px;cursor:pointer}
 </style>
