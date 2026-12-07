@@ -33,7 +33,21 @@
   nav{display:flex;gap:20px;font-size:14px}
   nav a{color:#e5e5e5} nav a:hover,nav a.on{color:#fff;font-weight:600}
   .spacer{flex:1}
-  .search{padding:7px 12px;background:rgba(0,0,0,.6);border:1px solid #555;color:#fff;border-radius:4px;width:170px}
+  .search-wrap{display:flex;align-items:center;gap:8px;background:rgba(20,20,20,.75);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 8px 7px 14px;width:230px;transition:width .25s,border-color .2s,box-shadow .2s;backdrop-filter:blur(6px)}
+  .search-wrap:focus-within{width:300px;border-color:#E50914;box-shadow:0 0 0 3px rgba(229,9,20,.25)}
+  .search-wrap svg{flex:none;color:#aaa}
+  .search{flex:1;min-width:0;padding:0;background:transparent;border:0;color:#fff;border-radius:0;outline:none;font-size:14px}
+  .search::placeholder{color:#999}
+  .search-clear{background:none;border:0;color:#aaa;cursor:pointer;font-size:16px;padding:2px 6px;display:none}
+  .search-wrap.has-text .search-clear{display:block}
+  [data-theme="light"] .search-wrap{background:rgba(255,255,255,.9);border-color:#ccc}
+  [data-theme="light"] .search{color:#111}
+  .settings-btn{display:flex;align-items:center;gap:6px;background:rgba(20,20,20,.75);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:999px;padding:7px 12px;cursor:pointer;font-size:13px;backdrop-filter:blur(6px)}
+  [data-theme="light"] .settings-btn{background:#fff;border-color:#ccc;color:#111}
+  .theme-opt{display:flex;gap:12px;margin-top:12px}
+  .theme-opt button{flex:1;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:16px 10px;cursor:pointer;font-size:15px}
+  .theme-opt button.on{border-color:#E50914;box-shadow:0 0 0 2px rgba(229,9,20,.35)}
+  .theme-opt small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
   .btn{background:#E50914;color:#fff;border:0;padding:9px 18px;border-radius:4px;font-weight:700;cursor:pointer;font-size:14px}
   .btn.ghost{background:rgba(109,109,110,.7);color:#fff}
   .btn.small{padding:6px 12px;font-size:13px}
@@ -90,8 +104,12 @@
 <header id="hdr">
   <div class="logo" onclick="go('home')">SBLIGHT</div>
   <span class="spacer"></span>
-  <input class="search" id="navSearch" placeholder="🔍 Titles, genres…" aria-label="Search">
-  <button class="theme-btn" id="themeBtn" onclick="SFX.toggleTheme()" aria-label="Toggle dark / light mode" title="Dark / Light mode"><svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button>
+  <div class="search-wrap" id="searchWrap">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    <input class="search" id="navSearch" placeholder="Search movies, shows, anime…" aria-label="Search" autocomplete="off">
+    <button class="search-clear" id="searchClear" aria-label="Clear search" onclick="SFX.clearSearch()">✕</button>
+  </div>
+  <button class="settings-btn" onclick="SFX.openSettings()" aria-label="Open settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
   <span id="authArea"><button class="btn small" onclick="openAuth('login')">Sign In</button></span>
   <span id="userArea" class="hidden"><span class="avatar" id="avatar" onclick="go('account')">S</span></span>
 </header>
@@ -142,6 +160,22 @@
   </div>
 </div>
 
+<div class="modal" id="settingsModal" onclick="if(event.target===this)SFX.closeSettings()">
+  <div class="box" style="max-width:480px">
+    <h2 style="margin-bottom:4px">Settings</h2>
+    <p style="color:var(--muted);font-size:14px">Appearance, lists and account.</p>
+    <h3 style="margin:22px 0 4px;font-size:15px">Appearance</h3>
+    <div class="theme-opt">
+      <button id="themeDark" onclick="SFX.setTheme('dark')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:block;margin:0 auto 6px"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>Dark<small>Default, easy on the eyes</small></button>
+      <button id="themeLight" onclick="SFX.setTheme('light')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:block;margin:0 auto 6px"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Light<small>Bright white theme</small></button>
+    </div>
+    <h3 style="margin:22px 0 8px;font-size:15px">My List</h3>
+    <button class="btn ghost" onclick="SFX.clearList()">Clear My List</button>
+    <h3 style="margin:22px 0 8px;font-size:15px">Account</h3>
+    <p style="color:var(--muted);font-size:14px" id="settingsAccount">Not signed in.</p>
+    <br><button class="btn" style="width:100%" onclick="SFX.closeSettings()">Done</button>
+  </div>
+</div>
 <div id="toast" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;border:1px solid #E50914;padding:12px 22px;border-radius:6px;display:none;z-index:200"></div>
 
 <script type="module">
@@ -243,7 +277,7 @@ function render(){
       const episodes = $("a-episodes").value.split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(p=>p[0]).map(p=>({no:p[0], title:p[1]||("Episode "+p[0]), dur:p[2]||"", link:p[3]||""}));
       const t = { title:$("a-title").value.trim(), type:$("a-type").value, year:+$("a-year").value||null, genres:$("a-genres").value.split(",").map(x=>x.trim()).filter(Boolean), rating:+$("a-rating").value||null, emoji:$("a-emoji").value||"🎬", overview:$("a-overview").value.trim(), trailer:$("a-trailer").value.trim(), link:$("a-link").value.trim(), episodes, color:"#"+Math.floor(Math.random()*0x666666+0x222222).toString(16), createdAt: Date.now() };
       try{ await addDoc(collection(db,"titles"), t); }catch(err){ const l = JSON.parse(localStorage.getItem("sblight_titles")||"[]"); l.push({...t, id:"local-"+Date.now()}); localStorage.setItem("sblight_titles", JSON.stringify(l)); }
-      $("addMsg").textContent = "Title added!"; $("addMsg").className="msg ok"; (function(){ const th = localStorage.getItem("sblight_theme") || "dark"; document.documentElement.setAttribute("data-theme", th); if(th==="light") document.getElementById("themeIcon").innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'; })();
+      $("addMsg").textContent = "Title added!"; $("addMsg").className="msg ok"; (function(){ const th = localStorage.getItem("sblight_theme") || "dark"; document.documentElement.setAttribute("data-theme", th); })();
 loadTitles();
     });
   } else if(routeName==="account"){
@@ -263,11 +297,16 @@ window.SFX = {
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="SFX.toggleList('${t.id}')">${myList.includes(t.id)?"✓ In My List":"＋ My List"}</button><button class="btn ghost" onclick="closeDetail()">Close</button></div>`;
     $("detailModal").classList.add("open"); },
   toggleList(id){ myList = myList.includes(id) ? myList.filter(x=>x!==id) : [...myList, id]; localStorage.setItem("sblight_mylist", JSON.stringify(myList)); toast(myList.includes(id)?"Added to My List":"Removed from My List"); render(); },
-  async del(id){ if(!confirm("Delete this title?")) return; try{ await deleteDoc(doc(db,"titles",id)); }catch(e){ const l = JSON.parse(localStorage.getItem("sblight_titles")||"[]").filter(t=>t.id!==id); localStorage.setItem("sblight_titles", JSON.stringify(l)); } (function(){ const th = localStorage.getItem("sblight_theme") || "dark"; document.documentElement.setAttribute("data-theme", th); if(th==="light") document.getElementById("themeIcon").innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'; })();
+  async del(id){ if(!confirm("Delete this title?")) return; try{ await deleteDoc(doc(db,"titles",id)); }catch(e){ const l = JSON.parse(localStorage.getItem("sblight_titles")||"[]").filter(t=>t.id!==id); localStorage.setItem("sblight_titles", JSON.stringify(l)); } (function(){ const th = localStorage.getItem("sblight_theme") || "dark"; document.documentElement.setAttribute("data-theme", th); })();
 loadTitles(); },
   openAuth(tab){ authTab(tab||"login"); $("authModal").classList.add("open"); },
   playEp(id, no){ const t = titles.find(x=>x.id===id); if(!t) return; const v = $("detailBox").querySelector("video"); if(v){ v.scrollIntoView({behavior:"smooth"}); v.play().catch(()=>{}); } toast("Playing episode " + no + " — " + t.title); },
-  toggleTheme(){ const next = document.documentElement.getAttribute("data-theme")==="light" ? "dark" : "light"; document.documentElement.setAttribute("data-theme", next); localStorage.setItem("sblight_theme", next); $("themeIcon").innerHTML = next==="light" ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>' : '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>'; },
+  openSettings(){ $("settingsAccount").textContent = profile ? ("Signed in as " + profile.name + " (" + profile.email + ")") : "Not signed in."; const th = document.documentElement.getAttribute("data-theme")||"dark"; $("themeDark").classList.toggle("on", th!=="light"); $("themeLight").classList.toggle("on", th==="light"); $("settingsModal").classList.add("open"); },
+  closeSettings(){ $("settingsModal").classList.remove("open"); },
+  setTheme(mode){ document.documentElement.setAttribute("data-theme", mode); localStorage.setItem("sblight_theme", mode); $("themeDark").classList.toggle("on", mode!=="light"); $("themeLight").classList.toggle("on", mode==="light"); toast(mode==="light" ? "Light mode on" : "Dark mode on"); },
+  clearList(){ myList=[]; localStorage.setItem("sblight_mylist", JSON.stringify(myList)); toast("My List cleared"); render(); },
+  clearSearch(){ $("navSearch").value=""; $("searchWrap").classList.remove("has-text"); $("navSearch").focus(); },
+  toggleTheme(){ const next = document.documentElement.getAttribute("data-theme")==="light" ? "dark" : "light"; document.documentElement.setAttribute("data-theme", next); localStorage.setItem("sblight_theme", next); },
   async logout(){ await signOut(auth); profile=null; refreshAuth(); render(); toast("Logged out"); }
 };
 window.closeDetail = ()=>$("detailModal").classList.remove("open");
@@ -296,6 +335,7 @@ $("form-login").addEventListener("submit", async e=>{
     $("authMsg").textContent="Welcome back!"; $("authMsg").className="msg ok"; refreshAuth(); setTimeout(closeAuth,800); render();
   }catch(err){ $("authMsg").textContent="Wrong email or password."; $("authMsg").className="msg err"; }
 });
+$("navSearch").addEventListener("input", e=>{ $("searchWrap").classList.toggle("has-text", !!e.target.value); if(e.target.value.trim()){ routeName="search"; render(); $("navSearch").focus(); } });
 $("navSearch").addEventListener("keydown", e=>{ if(e.key==="Enter"){ routeName="search"; render(); } });
 window.addEventListener("scroll", ()=>$("hdr").classList.toggle("solid", window.scrollY>40));
 window.addEventListener("hashchange", ()=>{ routeName = (location.hash||"#home").replace("#","") || "home"; if(routeName==="search"){} render(); });
@@ -304,7 +344,7 @@ onAuthStateChanged(auth, async user=>{
   if(user){ const snap = await getDoc(doc(db,"users",user.uid)); profile = snap.exists() ? {uid:user.uid, ...snap.data()} : {uid:user.uid, name:user.email.split("@")[0], email:user.email, role:user.email===ADMIN_EMAIL?"admin":"user"}; }
   else profile=null; refreshAuth();
 });
-(function(){ const th = localStorage.getItem("sblight_theme") || "dark"; document.documentElement.setAttribute("data-theme", th); if(th==="light") document.getElementById("themeIcon").innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'; })();
+(function(){ const th = localStorage.getItem("sblight_theme") || "dark"; document.documentElement.setAttribute("data-theme", th); })();
 loadTitles();
 </script>
 </body>
