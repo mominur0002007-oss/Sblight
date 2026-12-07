@@ -80,6 +80,21 @@
   .msg.ok{display:block;background:#12351a;color:#a7e8b5}
   .msg.err{display:block;background:#4a1414;color:#f3b0b0}
   .tabs{display:flex;gap:8px;margin-bottom:10px}
+  #authModal .box{max-width:420px;padding:36px 32px;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  #authModal .auth-logo{text-align:center;margin-bottom:6px}
+  #authModal .auth-logo .logo{font-size:30px}
+  #authModal .auth-sub{text-align:center;color:var(--muted);font-size:14px;margin-bottom:20px}
+  #authModal .tabs{background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:4px;margin-bottom:20px}
+  #authModal .tabs button{flex:1;border:0;border-radius:999px;padding:10px;font-weight:600;color:var(--muted)}
+  #authModal .tabs button.on{background:#1763e8;color:#fff}
+  #authModal label{font-size:13px;font-weight:600;color:var(--text);text-transform:none;letter-spacing:0;margin:14px 0 6px}
+  #authModal input{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:13px 14px;font-size:15px}
+  #authModal input:focus{outline:none;border-color:#1763e8;box-shadow:0 0 0 3px rgba(23,99,232,.25)}
+  #authModal .btn{border-radius:10px;padding:13px;font-size:15px;text-transform:none;letter-spacing:0}
+  #authModal .pw-wrap{position:relative}
+  #authModal .pw-wrap button{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px}
+  #authModal .close-x{position:absolute;top:14px;right:14px;background:none;border:0;color:var(--muted);cursor:pointer;font-size:20px}
+  #authModal .box{position:relative}
   .tabs button{background:#000;border:1px solid #444;color:#ccc;padding:8px 14px;cursor:pointer;border-radius:4px}
   .tabs button.on{background:#1763e8;border-color:#1763e8;color:#fff}
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
@@ -163,25 +178,33 @@
 </div>
 
 <div class="modal" id="authModal">
-  <div class="box" style="max-width:480px">
+  <div class="box">
+    <button class="close-x" onclick="closeAuth()" aria-label="Close">✕</button>
+    <div class="auth-logo"><span class="logo">SBLIGHT</span></div>
+    <p class="auth-sub">Welcome back — sign in to continue watching.</p>
     <div class="tabs">
-      <button id="tab-login" class="on" onclick="authTab('login')">Sign In</button>
+      <button id="tab-login" class="on" onclick="authTab('login')">Log In</button>
       <button id="tab-signup" onclick="authTab('signup')">Sign Up</button>
-      <button style="margin-left:auto" onclick="closeAuth()">✕</button>
     </div>
     <div id="authMsg" class="msg"></div>
     <form id="form-login">
-      <label>Email</label><input id="li-email" type="email" required>
-      <label>Password</label><input id="li-pass" type="password" required>
-      <br><button class="btn" style="width:100%;margin-top:16px" type="submit">Sign In</button>
+      <label>Email address</label><input id="li-email" type="email" required placeholder="you@example.com">
+      <label>Password</label>
+      <div class="pw-wrap"><input id="li-pass" type="password" required placeholder="Your password"><button type="button" onclick="SFX.togglePw('li-pass',this)">Show</button></div>
+      <br><button class="btn" style="width:100%;margin-top:18px" type="submit">Log In</button>
+      <p class="note" style="text-align:center">New here? Switch to the Sign Up tab above.</p>
     </form>
     <form id="form-signup" class="hidden">
-      <label>Name</label><input id="su-name" required>
-      <label>Email</label><input id="su-email" type="email" required>
-      <label>Password</label><input id="su-pass" type="password" required minlength="6" placeholder="At least 6 characters">
-      <br><button class="btn" style="width:100%;margin-top:16px" type="submit">Sign Up</button>
+      <label>Your name</label><input id="su-name" required placeholder="Your full name">
+      <label>Email address</label><input id="su-email" type="email" required placeholder="you@example.com">
+      <label>Password</label>
+      <div class="pw-wrap"><input id="su-pass" type="password" required minlength="6" placeholder="At least 6 characters"><button type="button" onclick="SFX.togglePw('su-pass',this)">Show</button></div>
+      <br><button class="btn" style="width:100%;margin-top:18px" type="submit">Create Account</button>
+      <p class="note" style="text-align:center">Admin: sign up as <b>admin@sblight.com</b> to become admin.</p>
     </form>
   </div>
+</div>
+
 </div>
 
 <div class="modal" id="settingsModal" onclick="if(event.target===this)SFX.closeSettings()">
@@ -325,6 +348,7 @@ window.SFX = {
 loadTitles(); },
   openAuth(tab){ authTab(tab||"login"); $("authModal").classList.add("open"); },
   playEp(id, no){ const t = titles.find(x=>x.id===id); if(!t) return; const v = $("detailBox").querySelector("video"); if(v){ v.scrollIntoView({behavior:"smooth"}); v.play().catch(()=>{}); } toast("Playing episode " + no + " — " + t.title); },
+  togglePw(id, btn){ const el = $(id); el.type = el.type==="password" ? "text" : "password"; btn.textContent = el.type==="password" ? "Show" : "Hide"; },
   openSettings(){ $("settingsAccount").textContent = profile ? ("Signed in as " + profile.name + " (" + profile.email + ")") : "Not signed in."; const th = document.documentElement.getAttribute("data-theme")||"dark"; $("themeDark").classList.toggle("on", th!=="light"); $("themeLight").classList.toggle("on", th==="light"); $("settingsModal").classList.add("open"); },
   closeSettings(){ $("settingsModal").classList.remove("open"); },
   setTheme(mode){ document.documentElement.setAttribute("data-theme", mode); localStorage.setItem("sblight_theme", mode); $("themeDark").classList.toggle("on", mode!=="light"); $("themeLight").classList.toggle("on", mode==="light"); toast(mode==="light" ? "Light mode on" : "Dark mode on"); },
