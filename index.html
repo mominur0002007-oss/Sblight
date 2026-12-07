@@ -183,9 +183,9 @@
         <label>আপনার নাম</label><input id="su-name" required placeholder="যেমন: মমিনুর ইসলাম">
         <label>ইমেইল</label><input id="su-email" type="email" required placeholder="you@example.com">
         <label>ফোন</label><input id="su-phone" placeholder="01XXXXXXXXX">
-        <label>পাসওয়ার্ড</label><input id="su-pass" type="password" required minlength="4" placeholder="কমপক্ষে ৪ অক্ষর">
+        <label>পাসওয়ার্ড</label><input id="su-pass" type="password" required minlength="6" placeholder="কমপক্ষে ৬ অক্ষর">
         <br><button class="btn" style="width:100%;margin-top:16px" type="submit">অ্যাকাউন্ট তৈরি করুন</button>
-        <p class="note">অ্যাকাউন্ট খুললেই আপনি বুকিং দিতে পারবেন আর আপনার বুকিংয়ের অবস্থা দেখতে পারবেন।</p>
+        <p class="note">অ্যাকাউন্ট আর বুকিং এখন Firebase সার্ভারে সংরক্ষিত হয় — যেকোনো ডিভাইস থেকে লগইন করলেই দেখা যাবে।</p>
       </form>
 
       <form id="form-login" class="hidden" onsubmit="return doLogin(event)">
@@ -201,7 +201,7 @@
         <label>অ্যাডমিন ইমেইল</label><input id="ad-email" type="email" required placeholder="admin@sblight.com">
         <label>অ্যাডমিন পাসওয়ার্ড</label><input id="ad-pass" type="password" required>
         <br><button class="btn" style="width:100%;margin-top:16px" type="submit">অ্যাডমিন প্যানেলে ঢুকুন</button>
-        <p class="note">ডিফল্ট অ্যাডমিন: <b>admin@sblight.com</b> / <b>admin123</b> — প্রথমবার ঢুকে পাসওয়ার্ড বদলে নিন।</p>
+        <p class="note">প্রথমবার: সাইন আপ ট্যাব থেকে <b>admin@sblight.com</b> দিয়ে অ্যাকাউন্ট খুলুন (পাসওয়ার্ড কমপক্ষে ৬ অক্ষর), তারপর এখানে লগইন করুন।</p>
       </form>
     </div>
   </section>
@@ -273,93 +273,154 @@
 <footer>© 2026 SBLIGHT — Studio Black Light · GitHub Pages-এ হোস্ট করা</footer>
 <div id="toast"></div>
 
-<script>
-const $=id=>document.getElementById(id);
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
-const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-const ADMIN={email:"admin@sblight.com",pass:"admin123"};
-function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",3000)}
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, addDoc, getDoc, getDocs, query, where, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBFGyn7umKJxiDmCawQwbPPhNfuU7RdC3g",
+  authDomain: "sblight.firebaseapp.com",
+  projectId: "sblight",
+  storageBucket: "sblight.firebasestorage.app",
+  messagingSenderId: "282434849415",
+  appId: "1:282434849415:web:6f0ab3491f8edb79d9c622"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const ADMIN_EMAIL = "admin@sblight.com";
+
+const $ = id => document.getElementById(id);
+let profile = null; // {name,email,role,uid}
+
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",3500)}
 function showMsg(id,txt,ok){const e=$(id);e.textContent=txt;e.className="msg "+(ok?"ok":"err")}
-function showAuth(tab){
+function fbErr(e){
+  if(!e || !e.code) return "কিছু একটা ভুল হয়েছে, আবার চেষ্টা করুন।";
+  if(e.code==="auth/email-already-in-use") return "এই ইমেইলে অ্যাকাউন্ট আছে — লগইন করুন।";
+  if(e.code==="auth/invalid-credential"||e.code==="auth/wrong-password"||e.code==="auth/user-not-found") return "ইমেইল বা পাসওয়ার্ড ভুল।";
+  if(e.code==="auth/weak-password") return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
+  if(e.code==="auth/invalid-email") return "সঠিক ইমেইল দিন।";
+  if(e.code==="permission-denied") return "ডাটাবেসের অনুমতি নেই — অ্যাডমিনকে Firestore Rules চালু করতে বলুন।";
+  return e.message || "কিছু একটা ভুল হয়েছে।";
+}
+window.showAuth = function(tab){
   document.querySelectorAll("#auth .panel form").forEach(f=>f.classList.add("hidden"));
   ["signup","login","admin"].forEach(t=>$("tab-"+t).classList.remove("on"));
   $("form-"+tab).classList.remove("hidden");$("tab-"+tab).classList.add("on");
   document.getElementById("auth").scrollIntoView({behavior:"smooth"});
-}
-function currentUser(){return load("sblight_session",null)}
+};
 function refreshAuth(){
-  const u=currentUser();
+  const u = profile;
   $("authArea").classList.toggle("hidden",!!u);
   $("userArea").classList.toggle("hidden",!u);
-  if(u)$("userName").textContent="👤 "+u.name+(u.role==="admin"?" (অ্যাডমিন)":"");
+  if(u) $("userName").textContent = "👤 "+u.name+(u.role==="admin"?" (অ্যাডমিন)":"");
 }
-function doSignup(e){
+window.doSignup = async function(e){
   e.preventDefault();
-  const name=$("su-name").value.trim(),email=$("su-email").value.trim().toLowerCase(),phone=$("su-phone").value.trim(),pass=$("su-pass").value;
-  let users=load("sblight_users",[]);
-  if(users.find(u=>u.email===email)){showMsg("authMsg","এই ইমেইলে অ্যাকাউন্ট আছে — লগইন করুন।",false);return false}
-  users.push({name,email,phone,pass,created:new Date().toLocaleDateString("bn-BD")});
-  save("sblight_users",users);
-  save("sblight_session",{name,email,role:"user"});
-  showMsg("authMsg","অ্যাকাউন্ট তৈরি হয়েছে — স্বাগতম, "+name+"!",true);
-  refreshAuth();showDashboard();return false;
-}
-function doLogin(e){
+  const name=$("su-name").value.trim(), email=$("su-email").value.trim().toLowerCase(), phone=$("su-phone").value.trim(), pass=$("su-pass").value;
+  try{
+    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+    const role = email===ADMIN_EMAIL ? "admin" : "user";
+    await setDoc(doc(db,"users",cred.user.uid), {name, email, phone, role, createdAt: serverTimestamp()});
+    profile = {uid:cred.user.uid, name, email, role};
+    showMsg("authMsg","অ্যাকাউন্ট তৈরি হয়েছে — স্বাগতম, "+name+"! আপনার তথ্য এখন Firebase সার্ভারে সংরক্ষিত।",true);
+    refreshAuth(); showDashboard();
+  }catch(err){ showMsg("authMsg", fbErr(err), false); }
+  return false;
+};
+window.doLogin = async function(e){
   e.preventDefault();
-  const email=$("li-email").value.trim().toLowerCase(),pass=$("li-pass").value;
-  const u=load("sblight_users",[]).find(u=>u.email===email&&u.pass===pass);
-  if(!u){showMsg("authMsg","ইমেইল বা পাসওয়ার্ড ভুল।",false);return false}
-  save("sblight_session",{name:u.name,email:u.email,role:"user"});
-  showMsg("authMsg","লগইন সফল — স্বাগতম, "+u.name+"!",true);
-  refreshAuth();showDashboard();return false;
-}
-function doAdmin(e){
+  const email=$("li-email").value.trim().toLowerCase(), pass=$("li-pass").value;
+  try{
+    const cred = await signInWithEmailAndPassword(auth, email, pass);
+    await loadProfile(cred.user);
+    showMsg("authMsg","লগইন সফল — স্বাগতম, "+(profile?profile.name:"")+"!",true);
+    refreshAuth(); showDashboard();
+  }catch(err){ showMsg("authMsg", fbErr(err), false); }
+  return false;
+};
+window.doAdmin = async function(e){
   e.preventDefault();
-  const email=$("ad-email").value.trim().toLowerCase(),pass=$("ad-pass").value;
-  if(email!==ADMIN.email||pass!==ADMIN.pass){showMsg("authMsg","অ্যাডমিন ইমেইল বা পাসওয়ার্ড ভুল।",false);return false}
-  save("sblight_session",{name:"অ্যাডমিন",email,role:"admin"});
-  showMsg("authMsg","অ্যাডমিন লগইন সফল!",true);
-  refreshAuth();showDashboard();return false;
-}
-function logout(){localStorage.removeItem("sblight_session");$("userDash").style.display="none";$("adminDash").style.display="none";refreshAuth();toast("লগআউট হয়েছে");window.scrollTo({top:0,behavior:"smooth"})}
-function pickPackage(p){
-  const pkg=$("bk-package");
-  for(let i=0;i<pkg.options.length;i++)if(pkg.options[i].text===p)pkg.selectedIndex=i;
-  document.getElementById("booking").scrollIntoView({behavior:"smooth"});
-  if(!currentUser())toast("বুকিং দিতে আগে সাইন আপ / লগইন করুন");
-}
-function doBooking(e){
-  e.preventDefault();
-  const u=currentUser();
-  if(!u){showMsg("bookMsg","বুকিং দিতে আগে লগইন / সাইন আপ করুন।",false);showAuth("signup");return false}
-  const b={id:Date.now(),user:u.email,name:u.name,service:$("bk-service").value,package:$("bk-package").value,date:$("bk-date").value,time:$("bk-time").value,note:$("bk-note").value,status:"অপেক্ষমান"};
-  let list=load("sblight_bookings",[]);list.push(b);save("sblight_bookings",list);
-  showMsg("bookMsg","বুকিং জমা হয়েছে! "+b.service+" — "+b.date+" "+b.time+"। অ্যাডমিন শীঘ্রই নিশ্চিত করবেন।",true);
-  e.target.reset();showDashboard();return false;
-}
-function showDashboard(){
-  const u=currentUser();if(!u)return;
-  $("userDash").style.display="none";$("adminDash").style.display="none";
-  if(u.role==="admin"){
-    $("adminDash").style.display="block";
-    const users=load("sblight_users",[]),books=load("sblight_bookings",[]);
-    $("statUsers").textContent=users.length;
-    $("statBookings").textContent=books.length;
-    $("statPending").textContent=books.filter(b=>b.status==="অপেক্ষমান").length;
-    $("allBookings").innerHTML=books.length?("<table><tr><th>নাম</th><th>সার্ভিস / প্যাকেজ</th><th>তারিখ</th><th>অবস্থা</th><th></th></tr>"+books.map(b=>"<tr><td>"+b.name+"<br><small>"+b.user+"</small></td><td>"+b.service+"<br><small>"+b.package+"</small></td><td>"+b.date+"<br><small>"+b.time+"</small></td><td><span class='pill "+(b.status==="অপেক্ষমান"?"pending":"done")+"'>"+b.status+"</span></td><td><button class='btn small' onclick='setStatus("+b.id+",\"নিশ্চিত\")'>নিশ্চিত</button> <button class='btn danger small' onclick='delBooking("+b.id+")'>মুছুন</button></td></tr>").join("")+"</table>"):"<p>এখনো কোনো বুকিং নেই।</p>";
-    $("allUsers").innerHTML=users.length?("<table><tr><th>নাম</th><th>ইমেইল</th><th>ফোন</th></tr>"+users.map(x=>"<tr><td>"+x.name+"</td><td>"+x.email+"</td><td>"+(x.phone||"—")+"</td></tr>").join("")+"</table>"):"<p>এখনো কোনো ইউজার নেই।</p>";
-    $("adminDash").scrollIntoView({behavior:"smooth"});
-  }else{
-    $("userDash").style.display="block";
-    $("dashWelcome").textContent="স্বাগতম, "+u.name+" ("+u.email+")";
-    const mine=load("sblight_bookings",[]).filter(b=>b.user===u.email);
-    $("myBookings").innerHTML=mine.length?("<table><tr><th>সার্ভিস</th><th>তারিখ</th><th>অবস্থা</th></tr>"+mine.map(b=>"<tr><td>"+b.service+"<br><small>"+b.package+"</small></td><td>"+b.date+" "+b.time+"</td><td><span class='pill "+(b.status==="অপেক্ষমান"?"pending":"done")+"'>"+b.status+"</span></td></tr>").join("")+"</table>"):"<p>আপনার এখনো কোনো বুকিং নেই — উপরে বুকিং ফর্ম থেকে বুক করুন।</p>";
-    $("userDash").scrollIntoView({behavior:"smooth"});
+  const email=$("ad-email").value.trim().toLowerCase(), pass=$("ad-pass").value;
+  if(email!==ADMIN_EMAIL){ showMsg("authMsg","শুধু অ্যাডমিন ইমেইল দিয়ে এখানে লগইন করা যাবে।",false); return false; }
+  try{
+    const cred = await signInWithEmailAndPassword(auth, email, pass);
+    await loadProfile(cred.user);
+    if(profile.role!=="admin"){ showMsg("authMsg","এই অ্যাকাউন্ট অ্যাডমিন নয়।",false); return false; }
+    showMsg("authMsg","অ্যাডমিন লগইন সফল!",true);
+    refreshAuth(); showDashboard();
+  }catch(err){ showMsg("authMsg", fbErr(err)+" — অ্যাডমিন অ্যাকাউন্ট না থাকলে প্রথমে সাইন আপ ট্যাব থেকে admin@sblight.com দিয়ে অ্যাকাউন্ট খুলুন।", false); }
+  return false;
+};
+async function loadProfile(user){
+  const snap = await getDoc(doc(db,"users",user.uid));
+  if(snap.exists()){ profile = {uid:user.uid, ...snap.data()}; }
+  else{
+    const role = user.email===ADMIN_EMAIL ? "admin" : "user";
+    profile = {uid:user.uid, name:user.email.split("@")[0], email:user.email, role};
+    await setDoc(doc(db,"users",user.uid), profile);
   }
 }
-function setStatus(id,s){let l=load("sblight_bookings",[]);l=l.map(b=>b.id===id?{...b,status:s}:b);save("sblight_bookings",l);showDashboard();toast("বুকিং নিশ্চিত হয়েছে")}
-function delBooking(id){if(!confirm("এই বুকিংটি মুছে ফেলবেন?"))return;save("sblight_bookings",load("sblight_bookings",[]).filter(b=>b.id!==id));showDashboard()}
-showAuth("signup");refreshAuth();
+window.logout = async function(){
+  await signOut(auth); profile=null;
+  $("userDash").style.display="none";$("adminDash").style.display="none";
+  refreshAuth(); toast("লগআউট হয়েছে"); window.scrollTo({top:0,behavior:"smooth"});
+};
+window.pickPackage = function(p){
+  const pkg=$("bk-package");
+  for(let i=0;i<pkg.options.length;i++) if(pkg.options[i].text===p) pkg.selectedIndex=i;
+  document.getElementById("booking").scrollIntoView({behavior:"smooth"});
+  if(!profile) toast("বুকিং দিতে আগে সাইন আপ / লগইন করুন");
+};
+window.doBooking = async function(e){
+  e.preventDefault();
+  if(!profile){ showMsg("bookMsg","বুকিং দিতে আগে লগইন / সাইন আপ করুন।",false); showAuth("signup"); return false; }
+  try{
+    await addDoc(collection(db,"bookings"), {uid:profile.uid, user:profile.email, name:profile.name, service:$("bk-service").value, package:$("bk-package").value, date:$("bk-date").value, time:$("bk-time").value, note:$("bk-note").value, status:"অপেক্ষমান", createdAt: serverTimestamp()});
+    showMsg("bookMsg","বুকিং জমা হয়েছে! "+$("bk-service").value+" — "+$("bk-date").value+" "+$("bk-time").value+"। অ্যাডমিন শীঘ্রই নিশ্চিত করবেন।",true);
+    e.target.reset(); showDashboard();
+  }catch(err){ showMsg("bookMsg", fbErr(err), false); }
+  return false;
+};
+window.showDashboard = async function(){
+  if(!profile) return;
+  $("userDash").style.display="none";$("adminDash").style.display="none";
+  try{
+    if(profile.role==="admin"){
+      $("adminDash").style.display="block";
+      const usersSnap = await getDocs(collection(db,"users"));
+      const booksSnap = await getDocs(collection(db,"bookings"));
+      const users = usersSnap.docs.map(d=>d.data());
+      const books = booksSnap.docs.map(d=>({id:d.id, ...d.data()}));
+      $("statUsers").textContent = users.length;
+      $("statBookings").textContent = books.length;
+      $("statPending").textContent = books.filter(b=>b.status==="অপেক্ষমান").length;
+      $("allBookings").innerHTML = books.length ? ("<table><tr><th>নাম</th><th>সার্ভিস / প্যাকেজ</th><th>তারিখ</th><th>অবস্থা</th><th></th></tr>"+books.map(b=>"<tr><td>"+esc(b.name)+"<br><small>"+esc(b.user)+"</small></td><td>"+esc(b.service)+"<br><small>"+esc(b.package)+"</small></td><td>"+esc(b.date||"")+"<br><small>"+esc(b.time||"")+"</small></td><td><span class='pill "+(b.status==="অপেক্ষমান"?"pending":"done")+"'>"+esc(b.status)+"</span></td><td><button class='btn small' onclick='setStatus(\""+b.id+"\",\"নিশ্চিত\")'>নিশ্চিত</button> <button class='btn danger small' onclick='delBooking(\""+b.id+"\")'>মুছুন</button></td></tr>").join("")+"</table>") : "<p>এখনো কোনো বুকিং নেই।</p>";
+      $("allUsers").innerHTML = users.length ? ("<table><tr><th>নাম</th><th>ইমেইল</th><th>ফোন</th></tr>"+users.map(x=>"<tr><td>"+esc(x.name)+"</td><td>"+esc(x.email)+"</td><td>"+esc(x.phone||"—")+"</td></tr>").join("")+"</table>") : "<p>এখনো কোনো ইউজার নেই।</p>";
+      $("adminDash").scrollIntoView({behavior:"smooth"});
+    }else{
+      $("userDash").style.display="block";
+      $("dashWelcome").textContent = "স্বাগতম, "+profile.name+" ("+profile.email+")";
+      const q = query(collection(db,"bookings"), where("uid","==",profile.uid));
+      const snap = await getDocs(q);
+      const mine = snap.docs.map(d=>d.data());
+      $("myBookings").innerHTML = mine.length ? ("<table><tr><th>সার্ভিস</th><th>তারিখ</th><th>অবস্থা</th></tr>"+mine.map(b=>"<tr><td>"+esc(b.service)+"<br><small>"+esc(b.package)+"</small></td><td>"+esc(b.date||"")+" "+esc(b.time||"")+"</td><td><span class='pill "+(b.status==="অপেক্ষমান"?"pending":"done")+"'>"+esc(b.status)+"</span></td></tr>").join("")+"</table>") : "<p>আপনার এখনো কোনো বুকিং নেই — উপরে বুকিং ফর্ম থেকে বুক করুন।</p>";
+      $("userDash").scrollIntoView({behavior:"smooth"});
+    }
+  }catch(err){ toast(fbErr(err)); }
+};
+window.setStatus = async function(id,s){ await updateDoc(doc(db,"bookings",id),{status:s}); showDashboard(); toast("বুকিং নিশ্চিত হয়েছে"); };
+window.delBooking = async function(id){ if(!confirm("এই বুকিংটি মুছে ফেলবেন?")) return; await deleteDoc(doc(db,"bookings",id)); showDashboard(); };
+function esc(s){ return String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+showAuth("signup");
+onAuthStateChanged(auth, async (user)=>{
+  if(user){ await loadProfile(user); refreshAuth(); }
+  else { profile=null; refreshAuth(); }
+});
 </script>
+
 </body>
 </html>
