@@ -26,19 +26,19 @@
   [data-theme="light"] header.solid{background:#f5f5f5}
   [data-theme="light"] .search{background:#fff;border-color:#ccc;color:#111}
   [data-theme="light"] .hero{background:linear-gradient(90deg,rgba(245,245,245,.95) 25%,rgba(245,245,245,.2)),#e5e5e5}
-  a{color:#fff;text-decoration:none}
+  a{color:var(--text);text-decoration:none}
   header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 4%;background:linear-gradient(#000 0%,transparent 100%);transition:background .3s}
   header.solid{background:#141414}
   .logo{color:#1763e8;font-size:28px;font-weight:900;letter-spacing:2px;cursor:pointer}
   nav{display:flex;gap:20px;font-size:14px}
-  nav a{color:#e5e5e5} nav a:hover,nav a.on{color:#fff;font-weight:600}
+  nav a{color:var(--text)} nav a:hover,nav a.on{color:#1763e8;font-weight:600}
   .spacer{flex:1}
   .search-wrap{display:flex;align-items:center;gap:8px;background:rgba(20,20,20,.75);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 8px 7px 14px;width:230px;transition:width .25s,border-color .2s,box-shadow .2s;backdrop-filter:blur(6px)}
   .search-wrap:focus-within{width:300px;border-color:#1763e8;box-shadow:0 0 0 3px rgba(23,99,232,.25)}
-  .search-wrap svg{flex:none;color:#aaa}
-  .search{flex:1;min-width:0;padding:0;background:transparent;border:0;color:#fff;border-radius:0;outline:none;font-size:14px}
-  .search::placeholder{color:#999}
-  .search-clear{background:none;border:0;color:#aaa;cursor:pointer;font-size:16px;padding:2px 6px;display:none}
+  .search-wrap svg{flex:none;color:var(--muted)}
+  .search{flex:1;min-width:0;padding:0;background:transparent;border:0;color:var(--text);border-radius:0;outline:none;font-size:14px}
+  .search::placeholder{color:var(--muted)}
+  .search-clear{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px;padding:2px 6px;display:none}
   .search-wrap.has-text .search-clear{display:block}
   [data-theme="light"] .search-wrap{background:rgba(255,255,255,.9);border-color:#ccc}
   [data-theme="light"] .search{color:#111}
@@ -56,7 +56,7 @@
   .hero{min-height:82vh;display:flex;align-items:flex-end;padding:120px 4% 60px;background:linear-gradient(90deg,rgba(20,20,20,.95) 25%,rgba(20,20,20,.2)),#1c1c1c}
   .hero h1{font-size:clamp(38px,6vw,64px);line-height:1.05}
   .hero p{max-width:560px;color:#d5d5d5;margin:16px 0 24px;font-size:18px}
-  .hero .meta{color:#aaa;font-size:14px;margin-bottom:14px}
+  .hero .meta{color:#ddd;font-size:14px;margin-bottom:14px}
   .hero .cta{display:flex;gap:12px;flex-wrap:wrap}
   section{padding:28px 4%}
   h2{font-size:22px;margin-bottom:14px}
@@ -66,16 +66,16 @@
   .card .art{height:280px;display:flex;align-items:center;justify-content:center;font-size:56px}
   .card .info{padding:12px}
   .card .info b{display:block;font-size:15px}
-  .card .info small{color:#aaa}
-  .empty{border:1px dashed #444;border-radius:8px;padding:36px;text-align:center;color:#aaa}
-  .empty b{color:#fff;display:block;font-size:18px;margin-bottom:6px}
+  .card .info small{color:var(--muted)}
+  .empty{border:1px dashed var(--border);border-radius:8px;padding:36px;text-align:center;color:var(--muted)}
+  .empty b{color:var(--text);display:block;font-size:18px;margin-bottom:6px}
   .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
-  .filters select,.filters input{background:#000;border:1px solid #444;color:#fff;padding:10px;border-radius:4px;font-size:14px}
+  .filters select,.filters input{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:4px;font-size:14px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
   .grid .card{flex:none}
   .panel{background:#1f1f1f;border-radius:8px;padding:26px;max-width:560px;margin:20px auto}
-  .panel label{display:block;font-size:13px;color:#aaa;margin:14px 0 5px}
-  .panel input,.panel select,.panel textarea{width:100%;background:#000;border:1px solid #444;color:#fff;border-radius:4px;padding:11px;font-size:15px}
+  .panel label{display:block;font-size:13px;color:var(--muted);margin:14px 0 5px}
+  .panel input,.panel select,.panel textarea{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:11px;font-size:15px}
   .msg{padding:12px;border-radius:4px;margin:12px 0;display:none;font-size:14px}
   .msg.ok{display:block;background:#12351a;color:#a7e8b5}
   .msg.err{display:block;background:#4a1414;color:#f3b0b0}
@@ -95,7 +95,7 @@
   #authModal .pw-wrap button{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px}
   #authModal .close-x{position:absolute;top:14px;right:14px;background:none;border:0;color:var(--muted);cursor:pointer;font-size:20px}
   #authModal .box{position:relative}
-  .tabs button{background:#000;border:1px solid #444;color:#ccc;padding:8px 14px;cursor:pointer;border-radius:4px}
+  .tabs button{background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:8px 14px;cursor:pointer;border-radius:4px}
   .tabs button.on{background:#1763e8;border-color:#1763e8;color:#fff}
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
   .modal.open{display:flex}
@@ -107,9 +107,9 @@
   .hidden{display:none!important}
   body{padding-bottom:70px}
   .bottombar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#0f0f0f;border-top:1px solid #222;display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
-  .bottombar a{display:flex;flex-direction:column;align-items:center;gap:2px;color:#aaa;font-size:11px;padding:4px 8px;min-width:56px}
+  .bottombar a{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:11px;padding:4px 8px;min-width:56px}
   .bottombar a .ic{font-size:22px;line-height:1}
-  .bottombar a.on{color:#fff}
+  .bottombar a.on{color:#1763e8}
   .bottombar a.on .ic{color:#1763e8}
 
   /* --- phone fit --- */
@@ -147,7 +147,7 @@
   }
 
   @media(max-width:700px){nav{display:none}nav.open{display:flex;flex-direction:column;position:absolute;top:60px;left:0;right:0;background:#141414;padding:16px} .menu{display:block!important} footer .cols{grid-template-columns:1fr 1fr}}
-  .menu{display:none;background:none;border:1px solid #555;color:#fff;padding:7px 12px;border-radius:4px;cursor:pointer}
+  .menu{display:none;background:none;border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:4px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -306,7 +306,7 @@ function render(){
         <label>Type *</label><select id="a-type"><option value="movie">Movie</option><option value="series">TV</option><option value="anime">Anime</option></select>
         <label>Watch link *</label><input id="a-link" type="url" required placeholder="https://…  (the link people will open)">
         <label>Poster image link (optional)</label><input id="a-poster" type="url" placeholder="https://…/poster.jpg — leave empty for a plain poster">
-        <details style="margin-top:14px"><summary style="cursor:pointer;color:#aaa">More options (optional)</summary>
+        <details style="margin-top:14px"><summary style="cursor:pointer;color:var(--muted)">More options (optional)</summary>
           <label>Year</label><input id="a-year" type="number" placeholder="2026">
           <label>Genres</label><input id="a-genres" placeholder="Action, Drama">
           <label>Rating (0–10)</label><input id="a-rating" type="number" step="0.1" min="0" max="10" placeholder="8.5">
@@ -317,8 +317,8 @@ function render(){
         <br><button class="btn" style="width:100%;margin-top:16px" type="submit">Add title</button>
       </form>
       <h3 style="margin-top:28px">All titles (${titles.length})</h3>
-      ${titles.length ? titles.map(t=>`<p style="padding:8px 0;border-bottom:1px solid #333">${esc(t.title)} <small style="color:#999">(${esc(t.type)} · ${t.year||""})</small> <button class="btn ghost small" style="float:right" onclick="SFX.del('${t.id}')">Delete</button></p>`).join("") : "<p style='color:#999'>No titles yet.</p>"}` 
-      : `<p style="color:#aaa;margin-top:12px">Only the admin can add titles. ${profile ? "Your account is not the admin account." : "Sign in first."}</p><p class="note" style="color:#888;margin-top:10px">Admin: sign up as <b>admin@sblight.com</b> (password at least 6 characters), then sign in.</p><button class="btn" style="margin-top:16px" onclick="SFX.openAuth('login')">Sign in</button>`}
+      ${titles.length ? titles.map(t=>`<p style="padding:8px 0;border-bottom:1px solid #333">${esc(t.title)} <small style="color:var(--muted)">(${esc(t.type)} · ${t.year||""})</small> <button class="btn ghost small" style="float:right" onclick="SFX.del('${t.id}')">Delete</button></p>`).join("") : "<p style='color:var(--muted)'>No titles yet.</p>"}` 
+      : `<p style="color:var(--muted);margin-top:12px">Only the admin can add titles. ${profile ? "Your account is not the admin account." : "Sign in first."}</p><p class="note" style="color:var(--muted);margin-top:10px">Admin: sign up as <b>admin@sblight.com</b> (password at least 6 characters), then sign in.</p><button class="btn" style="margin-top:16px" onclick="SFX.openAuth('login')">Sign in</button>`}
     </div></section>`;
     const form = $("addForm");
     if(form) form.addEventListener("submit", async e=>{
@@ -332,17 +332,17 @@ loadTitles();
   } else if(routeName==="account"){
     appEl.innerHTML = `<section style="padding-top:110px"><div class="panel"><h2>Account</h2>
     ${profile ? `<p style="margin-top:12px">Signed in as <b>${esc(profile.name)}</b> (${esc(profile.email)})${profile.role==="admin"?" — Admin":""}</p><button class="btn ghost" style="margin-top:16px" onclick="SFX.logout()">Log out</button>`
-    : `<p style="margin-top:12px;color:#aaa">You are not signed in.</p><button class="btn" style="margin-top:16px" onclick="SFX.openAuth('login')">Sign in</button>`}
+    : `<p style="margin-top:12px;color:var(--muted)">You are not signed in.</p><button class="btn" style="margin-top:16px" onclick="SFX.openAuth('login')">Sign in</button>`}
     </div></section>`;
   }
 }
 window.SFX = {
   open(id){ const t = titles.find(x=>x.id===id); if(!t) return;
-    $("detailBox").innerHTML = `<h2>${esc(t.title)}</h2><p style="color:#aaa;margin:8px 0">${t.year||""} · ${esc((t.genres||[]).join(", "))} · ★ ${t.rating||"—"}</p>
-    ${t.trailer ? `<iframe src="https://www.youtube.com/embed/${esc(t.trailer)}" frameborder="0" allowfullscreen></iframe>` : `<video controls src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"></video><p style="color:#888;font-size:13px;margin-top:8px">Demo video — add a YouTube trailer ID in Admin to play the real trailer.</p>`}
+    $("detailBox").innerHTML = `<h2>${esc(t.title)}</h2><p style="color:var(--muted);margin:8px 0">${t.year||""} · ${esc((t.genres||[]).join(", "))} · ★ ${t.rating||"—"}</p>
+    ${t.trailer ? `<iframe src="https://www.youtube.com/embed/${esc(t.trailer)}" frameborder="0" allowfullscreen></iframe>` : `<video controls src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"></video><p style="color:var(--muted);font-size:13px;margin-top:8px">Demo video — add a YouTube trailer ID in Admin to play the real trailer.</p>`}
     <p style="margin:14px 0">${esc(t.overview||"No overview yet.")}</p>
     ${t.link ? `<p><a class="btn" href="${esc(t.link)}" target="_blank" rel="noopener">Open Watch Link ↗</a></p>` : ""}
-    ${(t.episodes && t.episodes.length) ? `<h3 style="margin:18px 0 10px">Episodes (${t.episodes.length})</h3>` + t.episodes.map(ep=>`<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #333"><b style="min-width:34px">E${esc(ep.no)}</b><span style="flex:1">${esc(ep.title)} <small style="color:#999">${esc(ep.dur||"")}</small></span>${ep.link ? `<a class="btn small" href="${esc(ep.link)}" target="_blank" rel="noopener">Watch ↗</a>` : `<button class="btn ghost small" onclick="SFX.playEp('${t.id}','${esc(ep.no)}')">▶ Play</button>`}</div>`).join("") : ""}
+    ${(t.episodes && t.episodes.length) ? `<h3 style="margin:18px 0 10px">Episodes (${t.episodes.length})</h3>` + t.episodes.map(ep=>`<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #333"><b style="min-width:34px">E${esc(ep.no)}</b><span style="flex:1">${esc(ep.title)} <small style="color:var(--muted)">${esc(ep.dur||"")}</small></span>${ep.link ? `<a class="btn small" href="${esc(ep.link)}" target="_blank" rel="noopener">Watch ↗</a>` : `<button class="btn ghost small" onclick="SFX.playEp('${t.id}','${esc(ep.no)}')">▶ Play</button>`}</div>`).join("") : ""}
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="SFX.toggleList('${t.id}')">${myList.includes(t.id)?"✓ In My List":"＋ My List"}</button><button class="btn ghost" onclick="closeDetail()">Close</button></div>`;
     $("detailModal").classList.add("open"); },
   toggleList(id){ myList = myList.includes(id) ? myList.filter(x=>x!==id) : [...myList, id]; localStorage.setItem("sblight_mylist", JSON.stringify(myList)); toast(myList.includes(id)?"Added to My List":"Removed from My List"); render(); },
