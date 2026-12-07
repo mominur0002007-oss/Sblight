@@ -77,6 +77,28 @@
   .hidden{display:none!important}
   footer{border-top:1px solid var(--line);padding:36px 0;text-align:center;color:#777}
   #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1e1b4b;border:1px solid var(--acc);padding:12px 22px;border-radius:999px;display:none;z-index:99}
+
+  /* streaming / starflix style */
+  .hero.stream{ text-align:left; padding:90px 0 70px; background:linear-gradient(90deg, rgba(7,7,12,.97) 30%, rgba(7,7,12,.35)), radial-gradient(circle at 80% 20%, #4c1d95 0%, #07070c 55%); }
+  .hero.stream .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+  .hero.stream h1{font-size:clamp(36px,6vw,62px)}
+  .hero.stream p{max-width:560px;margin:16px 0 0}
+  .meta{color:var(--mut);font-size:14px;margin-top:12px}
+  .meta b{color:var(--gold)}
+  .row-title{font-size:22px;margin:34px 0 12px}
+  .row{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin}
+  .poster{flex:0 0 180px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card);cursor:pointer}
+  .poster .art{height:240px;display:flex;align-items:center;justify-content:center;font-size:44px}
+  .poster .info{padding:10px 12px}
+  .poster .info b{font-size:15px;display:block}
+  .poster .info small{color:var(--mut)}
+  .poster .info .acts{display:flex;gap:6px;margin-top:8px}
+  .poster .info .acts button{background:#1e1b4b;border:1px solid var(--line);color:#fff;border-radius:999px;padding:4px 10px;cursor:pointer;font-size:12px}
+  .searchbox{background:#0c0c14;border:1px solid var(--line);color:#fff;border-radius:999px;padding:8px 14px;font-size:14px;width:170px}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+  .modal.open{display:flex}
+  .modal .box{background:#12121c;border:1px solid var(--line);border-radius:18px;max-width:720px;width:100%;padding:20px}
+  .modal video{width:100%;border-radius:12px;background:#000}
   @media(max-width:640px){.nav nav{order:3;width:100%}}
 </style>
 </head>
@@ -85,12 +107,14 @@
   <div class="wrap nav">
     <div class="logo">SB<span>LIGHT</span></div>
     <nav>
+      <a href="#stream">স্ট্রিমিং</a>
       <a href="#services">সার্ভিস</a>
       <a href="#packages">প্যাকেজ</a>
       <a href="#gallery">গ্যালারি</a>
       <a href="#booking">বুকিং</a>
       <a href="#contact">যোগাযোগ</a>
     </nav>
+    <input class="searchbox" id="navSearch" placeholder="🔍 খুঁজুন…" oninput="filterTitles(this.value)">
     <span id="authArea">
       <button class="btn ghost small" onclick="showAuth('login')">লগইন</button>
       <button class="btn small" onclick="showAuth('signup')">সাইন আপ</button>
@@ -103,21 +127,33 @@
   </div>
 </header>
 
-<div class="hero">
-  <h1>অন্ধকারে <span>আলোর</span> স্টুডিও</h1>
-  <p>প্রফেশনাল ফটো স্টুডিও, ব্ল্যাক লাইট, লাইটিং ডিজাইন আর ভিডিও কনটেন্ট — সব এক ঠিকানায়। অনলাইনে অ্যাকাউন্ট খুলুন, বুকিং দিন, আর আপনার শুটের আপডেট পান।</p>
-  <div class="cta">
-    <a class="btn" href="#booking">এখনই বুক করুন</a>
-    <a class="btn ghost" href="#packages">প্যাকেজ দেখুন</a>
-  </div>
-  <div class="badges">
-    <span>★ <b>4.9/5</b> রেটিং</span><span>•</span>
-    <span><b>500+</b> সফল শুট</span><span>•</span>
-    <span><b>24 ঘণ্টায়</b> ডেলিভারি</span>
+<div class="hero stream">
+  <div class="wrap">
+    <span class="tag">SBLIGHT ORIGINAL</span>
+    <h1>ব্ল্যাক লাইট <span>নাইটস</span></h1>
+    <p>অন্ধকার শহরে আলোর খোঁজে এক ফটোগ্রাফারের গল্প — SBLIGHT-এর প্রথম অরিজিনাল শর্ট ফিল্ম। নিওন আলো, রহস্য আর এক অপ্রত্যাশিত মোড়।</p>
+    <div class="meta"><b>★ 4.9</b> &nbsp; 2026 &nbsp;•&nbsp; শর্ট ফিল্ম &nbsp;•&nbsp; 18 মিনিট &nbsp;•&nbsp; বাংলা</div>
+    <div class="cta" style="justify-content:flex-start">
+      <button class="btn" onclick="playTitle(1)">▶️ এখনই দেখুন</button>
+      <button class="btn ghost" onclick="addToList(1)">+ আমার তালিকায়</button>
+      <a class="btn ghost" href="#booking">স্টুডিও বুক করুন</a>
+    </div>
   </div>
 </div>
 
 <main class="wrap">
+
+  <section id="stream">
+    <div class="tabs" style="margin-top:10px">
+      <button class="on" onclick="setCat('all',this)">সব</button>
+      <button onclick="setCat('movie',this)">মুভি</button>
+      <button onclick="setCat('series',this)">সিরিজ</button>
+      <button onclick="setCat('short',this)">শর্টস</button>
+      <button onclick="setCat('mylist',this)">আমার তালিকা</button>
+    </div>
+    <div id="rows"></div>
+    <p class="sub" id="noResult" style="display:none">কিছু পাওয়া যায়নি — অন্য কিছু খুঁজে দেখুন।</p>
+  </section>
   <section id="services">
     <h2>আমাদের সার্ভিস</h2>
     <p class="sub">যা যা করতে পারি — প্রতিটা সার্ভিসেই প্রফেশনাল আলো আর এডিটিং থাকবে।</p>
@@ -270,6 +306,16 @@
   </section>
 </main>
 
+
+<div class="modal" id="playerModal" onclick="if(event.target===this)closePlayer()">
+  <div class="box">
+    <h3 id="playerTitle" style="margin-bottom:6px"></h3>
+    <p class="sub" id="playerMeta" style="margin-bottom:12px"></p>
+    <video id="playerVideo" controls playsinline src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"></video>
+    <p class="note">ডেমো ভিডিও — SBLIGHT অরিজিনালগুলোর সম্পূর্ণ ভার্সন শীঘ্রই আসছে।</p>
+    <br><button class="btn ghost" onclick="closePlayer()">বন্ধ করুন</button>
+  </div>
+</div>
 <footer>© 2026 SBLIGHT — Studio Black Light · GitHub Pages-এ হোস্ট করা</footer>
 <div id="toast"></div>
 
@@ -376,7 +422,52 @@ window.pickPackage = function(p){
 };
 window.doBooking = async function(e){
   e.preventDefault();
-  if(!profile){ showMsg("bookMsg","বুকিং দিতে আগে লগইন / সাইন আপ করুন।",false); showAuth("signup"); return false; }
+  if(!profile){ showMsg("bookMsg","বুকিং দিতে আগে লগইন / সাইন আপ করুন।",false); 
+const TITLES = [
+  {id:1, title:"ব্ল্যাক লাইট নাইটস", cat:"movie", year:2026, dur:"18 মিনিট", rating:"4.9", grad:"linear-gradient(135deg,#4c1d95,#0f0f1a)", emoji:"🌃", desc:"অন্ধকার শহরে আলোর খোঁজে এক ফটোগ্রাফারের গল্প।"},
+  {id:2, title:"নিওন শহর", cat:"series", year:2026, dur:"সিজন ১ • 6 পর্ব", rating:"4.8", grad:"linear-gradient(135deg,#7c3aed,#1e1b4b)", emoji:"💜", desc:"নিওন আলোর শহরে তিন বন্ধুর রাতের অভিযান।"},
+  {id:3, title:"আলোর কারিগর", cat:"series", year:2026, dur:"সিজন ১ • 4 পর্ব", rating:"4.7", grad:"linear-gradient(135deg,#0891b2,#0f172a)", emoji:"💡", desc:"লাইটিং ডিজাইনারদের কাজের পেছনের গল্প।"},
+  {id:4, title:"পোর্ট্রেট: মায়া", cat:"short", year:2026, dur:"6 মিনিট", rating:"4.9", grad:"linear-gradient(135deg,#db2777,#1e1b4b)", emoji:"📸", desc:"একটি পোর্ট্রেট শুটের ৬ মিনিটের কবিতা।"},
+  {id:5, title:"রিলস: ঢাকা রাত", cat:"short", year:2026, dur:"2 মিনিট", rating:"4.6", grad:"linear-gradient(135deg,#f59e0b,#451a03)", emoji:"🎬", desc:"রাতের ঢাকার নিওন রিলস।"},
+  {id:6, title:"স্টেজ লাইট", cat:"movie", year:2025, dur:"24 মিনিট", rating:"4.7", grad:"linear-gradient(135deg,#a855f7,#312e81)", emoji:"🌟", desc:"একটি কনসার্টের আলো কীভাবে মঞ্চ বদলে দেয়।"},
+  {id:7, title:"প্রোডাক্ট স্টোরি", cat:"short", year:2026, dur:"4 মিনিট", rating:"4.5", grad:"linear-gradient(135deg,#059669,#022c22)", emoji:"📦", desc:"প্রোডাক্ট ফটোগ্রাফির শর্ট ডকুমেন্টারি।"},
+  {id:8, title:"অন্ধকারে রঙ", cat:"movie", year:2026, dur:"15 মিনিট", rating:"4.8", grad:"linear-gradient(135deg,#e11d48,#1e1b4b)", emoji:"🎨", desc:"ব্ল্যাক লাইটে আঁকা ছবির গল্প।"},
+];
+let curCat = "all", curQuery = "";
+function myListIds(){ try{ return JSON.parse(localStorage.getItem("sblight_mylist")||"[]"); }catch(e){ return []; } }
+function renderRows(){
+  const list = TITLES.filter(t => (curCat==="all" || (curCat==="mylist" ? myListIds().includes(t.id) : t.cat===curCat)) && t.title.toLowerCase().includes(curQuery.toLowerCase()));
+  $("noResult").style.display = list.length ? "none" : "block";
+  const groups = curCat==="all" ? [["🔥 ট্রেন্ডিং এখন", TITLES.slice(0,4)], ["🎬 SBLIGHT অরিজিনাল", TITLES], ["⚡ শর্টস ও রিলস", TITLES.filter(t=>t.cat==="short")]] : [["", list]];
+  $("rows").innerHTML = groups.map(([h, items]) => items.length ? "<h3 class='row-title'>"+h+"</h3><div class='row'>"+items.map(cardHtml).join("")+"</div>" : "").join("");
+}
+function cardHtml(t){
+  return "<div class='poster' onclick='playTitle("+t.id+")'><div class='art' style='background:"+t.grad+"'>"+t.emoji+"</div><div class='info'><b>"+t.title+"</b><small>★ "+t.rating+" • "+t.year+" • "+t.dur+"</small><div class='acts'><button onclick='event.stopPropagation();playTitle("+t.id+")'>▶️ দেখুন</button><button onclick='event.stopPropagation();addToList("+t.id+")'>+ তালিকা</button></div></div></div>";
+}
+window.playTitle = function(id){
+  const t = TITLES.find(x=>x.id===id); if(!t) return;
+  $("playerTitle").textContent = t.title;
+  $("playerMeta").textContent = "★ "+t.rating+" • "+t.year+" • "+t.dur+" — "+t.desc;
+  $("playerModal").classList.add("open");
+  const v = $("playerVideo"); v.currentTime = 0; v.play().catch(()=>{});
+};
+window.closePlayer = function(){ $("playerModal").classList.remove("open"); const v=$("playerVideo"); v.pause(); };
+window.addToList = function(id){
+  let l = myListIds();
+  if(l.includes(id)){ l = l.filter(x=>x!==id); toast("তালিকা থেকে সরানো হয়েছে"); }
+  else { l.push(id); toast("আমার তালিকায় যোগ হয়েছে"); }
+  localStorage.setItem("sblight_mylist", JSON.stringify(l)); renderRows();
+};
+window.setCat = function(c, btn){
+  curCat = c;
+  document.querySelectorAll("#stream .tabs button").forEach(b=>b.classList.remove("on"));
+  if(btn) btn.classList.add("on");
+  renderRows();
+};
+window.filterTitles = function(q){ curQuery = q; renderRows(); };
+renderRows();
+
+showAuth("signup"); return false; }
   try{
     await addDoc(collection(db,"bookings"), {uid:profile.uid, user:profile.email, name:profile.name, service:$("bk-service").value, package:$("bk-package").value, date:$("bk-date").value, time:$("bk-time").value, note:$("bk-note").value, status:"অপেক্ষমান", createdAt: serverTimestamp()});
     showMsg("bookMsg","বুকিং জমা হয়েছে! "+$("bk-service").value+" — "+$("bk-date").value+" "+$("bk-time").value+"। অ্যাডমিন শীঘ্রই নিশ্চিত করবেন।",true);
