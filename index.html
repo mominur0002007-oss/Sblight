@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>STARFLIX — Watch Movies, TV Shows &amp; Anime</title>
-<meta name="description" content="STARFLIX — a streaming home for movies, TV shows and anime.">
+<title>SBLIGHT — Watch Movies, TV Shows &amp; Anime</title>
+<meta name="description" content="SBLIGHT — a streaming home for movies, TV shows and anime.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
@@ -88,7 +88,7 @@
 </head>
 <body>
 <header id="hdr">
-  <div class="logo" onclick="go('home')">STARFLIX</div>
+  <div class="logo" onclick="go('home')">SBLIGHT</div>
   <span class="spacer"></span>
   <input class="search" id="navSearch" placeholder="🔍 Titles, genres…" aria-label="Search">
   <button class="theme-btn" id="themeBtn" onclick="SFX.toggleTheme()" aria-label="Toggle dark / light mode" title="Dark / Light mode"><svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button>
@@ -113,7 +113,7 @@
     <div><a href="#account">Account</a><a href="#search">Search</a></div>
     <div><a href="https://github.com/mominur0002007-oss">GitHub</a></div>
   </div>
-  <p style="margin-top:24px">© 2026 STARFLIX — clone built for personal use. Add your own titles from the Admin page. No content is included by default.</p>
+  <p style="margin-top:24px">© 2026 SBLIGHT — clone built for personal use. Add your own titles from the Admin page. No content is included by default.</p>
 </footer>
 
 <div class="modal" id="detailModal" onclick="if(event.target===this)closeDetail()">
@@ -152,15 +152,15 @@ import { getFirestore, collection, doc, setDoc, addDoc, getDoc, getDocs, deleteD
 const firebaseConfig = { apiKey:"AIzaSyBFGyn7umKJxiDmCawQwbPPhNfuU7RdC3g", authDomain:"sblight.firebaseapp.com", projectId:"sblight", storageBucket:"sblight.firebasestorage.app", messagingSenderId:"282434849415", appId:"1:282434849415:web:6f0ab3491f8edb79d9c622" };
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app), db = getFirestore(app);
-const ADMIN_EMAIL = "admin@starflix.com";
+const ADMIN_EMAIL = "admin@sblight.com";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let profile = null, titles = [], routeName = "home", myList = JSON.parse(localStorage.getItem("starflix_mylist")||"[]");
+let profile = null, titles = [], routeName = "home", myList = JSON.parse(localStorage.getItem("sblight_mylist")||"[]");
 
 function toast(t){ const e=$("toast"); e.textContent=t; e.style.display="block"; setTimeout(()=>e.style.display="none",3000); }
 async function loadTitles(){
   try{ const snap = await getDocs(collection(db,"titles")); titles = snap.docs.map(d=>({id:d.id, ...d.data()})); }
-  catch(e){ titles = JSON.parse(localStorage.getItem("starflix_titles")||"[]"); }
+  catch(e){ titles = JSON.parse(localStorage.getItem("sblight_titles")||"[]"); }
   render();
 }
 function go(r){ location.hash = "#"+r; }
@@ -235,15 +235,15 @@ function render(){
       </form>
       <h3 style="margin-top:28px">All titles (${titles.length})</h3>
       ${titles.length ? titles.map(t=>`<p style="padding:8px 0;border-bottom:1px solid #333">${esc(t.title)} <small style="color:#999">(${esc(t.type)} · ${t.year||""})</small> <button class="btn ghost small" style="float:right" onclick="SFX.del('${t.id}')">Delete</button></p>`).join("") : "<p style='color:#999'>No titles yet.</p>"}` 
-      : `<p style="color:#aaa;margin-top:12px">Only the admin can add titles. ${profile ? "Your account is not the admin account." : "Sign in first."}</p><p class="note" style="color:#888;margin-top:10px">Admin: sign up as <b>admin@starflix.com</b> (password at least 6 characters), then sign in.</p><button class="btn" style="margin-top:16px" onclick="SFX.openAuth('login')">Sign in</button>`}
+      : `<p style="color:#aaa;margin-top:12px">Only the admin can add titles. ${profile ? "Your account is not the admin account." : "Sign in first."}</p><p class="note" style="color:#888;margin-top:10px">Admin: sign up as <b>admin@sblight.com</b> (password at least 6 characters), then sign in.</p><button class="btn" style="margin-top:16px" onclick="SFX.openAuth('login')">Sign in</button>`}
     </div></section>`;
     const form = $("addForm");
     if(form) form.addEventListener("submit", async e=>{
       e.preventDefault();
       const episodes = $("a-episodes").value.split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(p=>p[0]).map(p=>({no:p[0], title:p[1]||("Episode "+p[0]), dur:p[2]||"", link:p[3]||""}));
       const t = { title:$("a-title").value.trim(), type:$("a-type").value, year:+$("a-year").value||null, genres:$("a-genres").value.split(",").map(x=>x.trim()).filter(Boolean), rating:+$("a-rating").value||null, emoji:$("a-emoji").value||"🎬", overview:$("a-overview").value.trim(), trailer:$("a-trailer").value.trim(), link:$("a-link").value.trim(), episodes, color:"#"+Math.floor(Math.random()*0x666666+0x222222).toString(16), createdAt: Date.now() };
-      try{ await addDoc(collection(db,"titles"), t); }catch(err){ const l = JSON.parse(localStorage.getItem("starflix_titles")||"[]"); l.push({...t, id:"local-"+Date.now()}); localStorage.setItem("starflix_titles", JSON.stringify(l)); }
-      $("addMsg").textContent = "Title added!"; $("addMsg").className="msg ok"; (function(){ const th = localStorage.getItem("starflix_theme") || "dark"; document.documentElement.setAttribute("data-theme", th); if(th==="light") document.getElementById("themeIcon").innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'; })();
+      try{ await addDoc(collection(db,"titles"), t); }catch(err){ const l = JSON.parse(localStorage.getItem("sblight_titles")||"[]"); l.push({...t, id:"local-"+Date.now()}); localStorage.setItem("sblight_titles", JSON.stringify(l)); }
+      $("addMsg").textContent = "Title added!"; $("addMsg").className="msg ok"; (function(){ const th = localStorage.getItem("sblight_theme") || "dark"; document.documentElement.setAttribute("data-theme", th); if(th==="light") document.getElementById("themeIcon").innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'; })();
 loadTitles();
     });
   } else if(routeName==="account"){
@@ -262,12 +262,12 @@ window.SFX = {
     ${(t.episodes && t.episodes.length) ? `<h3 style="margin:18px 0 10px">Episodes (${t.episodes.length})</h3>` + t.episodes.map(ep=>`<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #333"><b style="min-width:34px">E${esc(ep.no)}</b><span style="flex:1">${esc(ep.title)} <small style="color:#999">${esc(ep.dur||"")}</small></span>${ep.link ? `<a class="btn small" href="${esc(ep.link)}" target="_blank" rel="noopener">Watch ↗</a>` : `<button class="btn ghost small" onclick="SFX.playEp('${t.id}','${esc(ep.no)}')">▶ Play</button>`}</div>`).join("") : ""}
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="SFX.toggleList('${t.id}')">${myList.includes(t.id)?"✓ In My List":"＋ My List"}</button><button class="btn ghost" onclick="closeDetail()">Close</button></div>`;
     $("detailModal").classList.add("open"); },
-  toggleList(id){ myList = myList.includes(id) ? myList.filter(x=>x!==id) : [...myList, id]; localStorage.setItem("starflix_mylist", JSON.stringify(myList)); toast(myList.includes(id)?"Added to My List":"Removed from My List"); render(); },
-  async del(id){ if(!confirm("Delete this title?")) return; try{ await deleteDoc(doc(db,"titles",id)); }catch(e){ const l = JSON.parse(localStorage.getItem("starflix_titles")||"[]").filter(t=>t.id!==id); localStorage.setItem("starflix_titles", JSON.stringify(l)); } (function(){ const th = localStorage.getItem("starflix_theme") || "dark"; document.documentElement.setAttribute("data-theme", th); if(th==="light") document.getElementById("themeIcon").innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'; })();
+  toggleList(id){ myList = myList.includes(id) ? myList.filter(x=>x!==id) : [...myList, id]; localStorage.setItem("sblight_mylist", JSON.stringify(myList)); toast(myList.includes(id)?"Added to My List":"Removed from My List"); render(); },
+  async del(id){ if(!confirm("Delete this title?")) return; try{ await deleteDoc(doc(db,"titles",id)); }catch(e){ const l = JSON.parse(localStorage.getItem("sblight_titles")||"[]").filter(t=>t.id!==id); localStorage.setItem("sblight_titles", JSON.stringify(l)); } (function(){ const th = localStorage.getItem("sblight_theme") || "dark"; document.documentElement.setAttribute("data-theme", th); if(th==="light") document.getElementById("themeIcon").innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'; })();
 loadTitles(); },
   openAuth(tab){ authTab(tab||"login"); $("authModal").classList.add("open"); },
   playEp(id, no){ const t = titles.find(x=>x.id===id); if(!t) return; const v = $("detailBox").querySelector("video"); if(v){ v.scrollIntoView({behavior:"smooth"}); v.play().catch(()=>{}); } toast("Playing episode " + no + " — " + t.title); },
-  toggleTheme(){ const next = document.documentElement.getAttribute("data-theme")==="light" ? "dark" : "light"; document.documentElement.setAttribute("data-theme", next); localStorage.setItem("starflix_theme", next); $("themeIcon").innerHTML = next==="light" ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>' : '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>'; },
+  toggleTheme(){ const next = document.documentElement.getAttribute("data-theme")==="light" ? "dark" : "light"; document.documentElement.setAttribute("data-theme", next); localStorage.setItem("sblight_theme", next); $("themeIcon").innerHTML = next==="light" ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>' : '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>'; },
   async logout(){ await signOut(auth); profile=null; refreshAuth(); render(); toast("Logged out"); }
 };
 window.closeDetail = ()=>$("detailModal").classList.remove("open");
@@ -304,7 +304,7 @@ onAuthStateChanged(auth, async user=>{
   if(user){ const snap = await getDoc(doc(db,"users",user.uid)); profile = snap.exists() ? {uid:user.uid, ...snap.data()} : {uid:user.uid, name:user.email.split("@")[0], email:user.email, role:user.email===ADMIN_EMAIL?"admin":"user"}; }
   else profile=null; refreshAuth();
 });
-(function(){ const th = localStorage.getItem("starflix_theme") || "dark"; document.documentElement.setAttribute("data-theme", th); if(th==="light") document.getElementById("themeIcon").innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'; })();
+(function(){ const th = localStorage.getItem("sblight_theme") || "dark"; document.documentElement.setAttribute("data-theme", th); if(th==="light") document.getElementById("themeIcon").innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'; })();
 loadTitles();
 </script>
 </body>
