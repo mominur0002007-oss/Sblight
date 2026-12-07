@@ -248,7 +248,7 @@ function go(r){ location.hash = "#"+r; }
 window.go = go;
 function card(t){
   return `<div class="card" onclick="SFX.open('${t.id}')">
-    <div class="art" style="background:${esc(t.color||"#333")}">${esc(t.emoji||"🎬")}</div>
+    ${t.poster ? `<div class="art" style="padding:0"><img src="${esc(t.poster)}" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='🎬'"></div>` : `<div class="art" style="background:${esc(t.color||"#1763e8")}">${esc(t.emoji||"🎬")}</div>`}
     <div class="info"><b>${esc(t.title)}</b><small>${t.year||""} · ${esc((t.genres||[]).join(", "))} · ★ ${t.rating||"—"}</small></div>
   </div>`;
 }
@@ -302,16 +302,18 @@ function render(){
       ${profile && profile.role==="admin" ? `
       <div id="addMsg" class="msg"></div>
       <form id="addForm">
-        <label>Title</label><input id="a-title" required>
-        <label>Type</label><select id="a-type"><option value="movie">Movie</option><option value="series">TV Show</option><option value="anime">Anime</option></select>
-        <label>Year</label><input id="a-year" type="number" placeholder="2026">
-        <label>Genres (comma separated)</label><input id="a-genres" placeholder="Action, Drama">
-        <label>Rating (0–10)</label><input id="a-rating" type="number" step="0.1" min="0" max="10" placeholder="8.5">
-        <label>Poster emoji</label><input id="a-emoji" placeholder="🎬" maxlength="2">
-        <label>Overview</label><textarea id="a-overview" rows="3"></textarea>
-        <label>Trailer YouTube video ID (optional)</label><input id="a-trailer" placeholder="e.g. dQw4w9WgXcQ">
-        <label>Watch / external link (optional)</label><input id="a-link" type="url" placeholder="https://…">
-        <label>Episodes — TV &amp; anime only (one per line: number | title | duration | link)</label><textarea id="a-episodes" rows="3" placeholder="1 | Pilot | 42 min | https://…&#10;2 | The Choice | 45 min |"></textarea>
+        <label>Title *</label><input id="a-title" required placeholder="e.g. Dune: Part Two">
+        <label>Type *</label><select id="a-type"><option value="movie">Movie</option><option value="series">TV</option><option value="anime">Anime</option></select>
+        <label>Watch link *</label><input id="a-link" type="url" required placeholder="https://…  (the link people will open)">
+        <label>Poster image link (optional)</label><input id="a-poster" type="url" placeholder="https://…/poster.jpg — leave empty for a plain poster">
+        <details style="margin-top:14px"><summary style="cursor:pointer;color:#aaa">More options (optional)</summary>
+          <label>Year</label><input id="a-year" type="number" placeholder="2026">
+          <label>Genres</label><input id="a-genres" placeholder="Action, Drama">
+          <label>Rating (0–10)</label><input id="a-rating" type="number" step="0.1" min="0" max="10" placeholder="8.5">
+          <label>Overview</label><textarea id="a-overview" rows="2" placeholder="Short description…"></textarea>
+          <label>Trailer YouTube ID (optional)</label><input id="a-trailer" placeholder="e.g. dQw4w9WgXcQ">
+          <label>Episodes — TV &amp; anime only (one per line: number | title | duration | link)</label><textarea id="a-episodes" rows="2" placeholder="1 | Pilot | 42 min | https://…"></textarea>
+        </details>
         <br><button class="btn" style="width:100%;margin-top:16px" type="submit">Add title</button>
       </form>
       <h3 style="margin-top:28px">All titles (${titles.length})</h3>
@@ -321,8 +323,8 @@ function render(){
     const form = $("addForm");
     if(form) form.addEventListener("submit", async e=>{
       e.preventDefault();
-      const episodes = $("a-episodes").value.split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(p=>p[0]).map(p=>({no:p[0], title:p[1]||("Episode "+p[0]), dur:p[2]||"", link:p[3]||""}));
-      const t = { title:$("a-title").value.trim(), type:$("a-type").value, year:+$("a-year").value||null, genres:$("a-genres").value.split(",").map(x=>x.trim()).filter(Boolean), rating:+$("a-rating").value||null, emoji:$("a-emoji").value||"🎬", overview:$("a-overview").value.trim(), trailer:$("a-trailer").value.trim(), link:$("a-link").value.trim(), episodes, color:"#"+Math.floor(Math.random()*0x666666+0x222222).toString(16), createdAt: Date.now() };
+      const episodes = ($("a-episodes") ? $("a-episodes").value : "").split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(p=>p[0]).map(p=>({no:p[0], title:p[1]||("Episode "+p[0]), dur:p[2]||"", link:p[3]||""}));
+      const t = { title:$("a-title").value.trim(), type:$("a-type").value, year:+$("a-year").value||new Date().getFullYear(), genres:(($("a-genres") ? $("a-genres").value : "").split(",").map(x=>x.trim()).filter(Boolean)), rating:+$("a-rating").value||null, emoji:"🎬", poster:($("a-poster") ? $("a-poster").value.trim() : ""), overview:($("a-overview") ? $("a-overview").value.trim() : ""), trailer:($("a-trailer") ? $("a-trailer").value.trim() : ""), link:$("a-link").value.trim(), episodes, color:"#1763e8", createdAt: Date.now() };
       try{ await addDoc(collection(db,"titles"), t); }catch(err){ const l = JSON.parse(localStorage.getItem("sblight_titles")||"[]"); l.push({...t, id:"local-"+Date.now()}); localStorage.setItem("sblight_titles", JSON.stringify(l)); }
       $("addMsg").textContent = "Title added!"; $("addMsg").className="msg ok"; (function(){ const th = localStorage.getItem("sblight_theme") || "dark"; document.documentElement.setAttribute("data-theme", th); })();
 loadTitles();
@@ -346,7 +348,7 @@ window.SFX = {
   toggleList(id){ myList = myList.includes(id) ? myList.filter(x=>x!==id) : [...myList, id]; localStorage.setItem("sblight_mylist", JSON.stringify(myList)); toast(myList.includes(id)?"Added to My List":"Removed from My List"); render(); },
   async del(id){ if(!confirm("Delete this title?")) return; try{ await deleteDoc(doc(db,"titles",id)); }catch(e){ const l = JSON.parse(localStorage.getItem("sblight_titles")||"[]").filter(t=>t.id!==id); localStorage.setItem("sblight_titles", JSON.stringify(l)); } (function(){ const th = localStorage.getItem("sblight_theme") || "dark"; document.documentElement.setAttribute("data-theme", th); })();
 loadTitles(); },
-  openAuth(tab){ authTab(tab||"login"); $("authModal").classList.add("open"); },
+  openAuth(tab){ window.authTab(tab||"login"); $("authModal").classList.add("open"); },
   playEp(id, no){ const t = titles.find(x=>x.id===id); if(!t) return; const v = $("detailBox").querySelector("video"); if(v){ v.scrollIntoView({behavior:"smooth"}); v.play().catch(()=>{}); } toast("Playing episode " + no + " — " + t.title); },
   togglePw(id, btn){ const el = $(id); el.type = el.type==="password" ? "text" : "password"; btn.textContent = el.type==="password" ? "Show" : "Hide"; },
   openSettings(){ $("settingsAccount").textContent = profile ? ("Signed in as " + profile.name + " (" + profile.email + ")") : "Not signed in."; const th = document.documentElement.getAttribute("data-theme")||"dark"; $("themeDark").classList.toggle("on", th!=="light"); $("themeLight").classList.toggle("on", th==="light"); $("settingsModal").classList.add("open"); },
@@ -359,7 +361,7 @@ loadTitles(); },
 };
 window.closeDetail = ()=>$("detailModal").classList.remove("open");
 window.closeAuth = ()=>$("authModal").classList.remove("open");
-function authTab(tab){ ["login","signup"].forEach(t=>{ $("form-"+t).classList.toggle("hidden", t!==tab); $("tab-"+t).classList.toggle("on", t===tab); }); }
+window.authTab = function authTab(tab){ ["login","signup"].forEach(t=>{ $("form-"+t).classList.toggle("hidden", t!==tab); $("tab-"+t).classList.toggle("on", t===tab); }); }
 function refreshAuth(){
   $("authArea").classList.toggle("hidden", !!profile);
   $("userArea").classList.toggle("hidden", !profile);
