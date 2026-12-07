@@ -8,7 +8,24 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  body{background:#141414;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+  :root{--bg:#141414;--surface:#1f1f1f;--surface2:#181818;--text:#fff;--muted:#aaa;--border:#222;--card:#1f1f1f}
+  [data-theme="light"]{--bg:#f5f5f5;--surface:#ffffff;--surface2:#ffffff;--text:#111;--muted:#666;--border:#ddd;--card:#ffffff}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+  .card,.panel,.modal .box{background:var(--card)}
+  section h2,.hero h1{color:var(--text)}
+  .empty{color:var(--muted)}
+  .card .info small{color:var(--muted)}
+  .hero p{color:var(--muted)}
+  .bottombar{background:var(--bg);border-top:1px solid var(--border)}
+  .bottombar a{color:var(--muted)}
+  .bottombar a.on{color:var(--text)}
+  footer{color:var(--muted);border-top:1px solid var(--border)}
+  .theme-btn{background:rgba(109,109,110,.5);border:1px solid #555;color:#fff;border-radius:50%;width:34px;height:34px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+  [data-theme="light"] .theme-btn{color:#111;border-color:#bbb;background:#eee}
+  [data-theme="light"] header{background:linear-gradient(rgba(245,245,245,.95),transparent)}
+  [data-theme="light"] header.solid{background:#f5f5f5}
+  [data-theme="light"] .search{background:#fff;border-color:#ccc;color:#111}
+  [data-theme="light"] .hero{background:linear-gradient(90deg,rgba(245,245,245,.95) 25%,rgba(245,245,245,.2)),#e5e5e5}
   a{color:#fff;text-decoration:none}
   header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:28px;padding:14px 4%;background:linear-gradient(#000 0%,transparent 100%);transition:background .3s}
   header.solid{background:#141414}
@@ -74,6 +91,7 @@
   <div class="logo" onclick="go('home')">STARFLIX</div>
   <span class="spacer"></span>
   <input class="search" id="navSearch" placeholder="🔍 Titles, genres…" aria-label="Search">
+  <button class="theme-btn" id="themeBtn" onclick="SFX.toggleTheme()" aria-label="Toggle dark / light mode" title="Dark / Light mode"><svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button>
   <span id="authArea"><button class="btn small" onclick="openAuth('login')">Sign In</button></span>
   <span id="userArea" class="hidden"><span class="avatar" id="avatar" onclick="go('account')">S</span></span>
 </header>
@@ -81,11 +99,11 @@
 <main id="app"></main>
 
 <nav class="bottombar" aria-label="Bottom navigation">
-  <a href="#home" data-r="home" class="on"><span class="ic">🏠</span>Home</a>
-  <a href="#movies" data-r="movies"><span class="ic">🎬</span>Movies</a>
-  <a href="#series" data-r="series"><span class="ic">📺</span>TV Shows</a>
-  <a href="#anime" data-r="anime"><span class="ic">🎌</span>Anime</a>
-  <a href="#mylist" data-r="mylist"><span class="ic">📋</span>My List</a>
+  <a href="#home" data-r="home" class="on"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg></span>Home</a>
+  <a href="#movies" data-r="movies"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></svg></span>Movies</a>
+  <a href="#series" data-r="series"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M8 21h8M12 19v2"/></svg></span>TV Shows</a>
+  <a href="#anime" data-r="anime"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8z"/></svg></span>Anime</a>
+  <a href="#mylist" data-r="mylist"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span>My List</a>
 </nav>
 <footer>
   <p style="color:#999">Questions? Contact us.</p>
@@ -134,7 +152,7 @@ import { getFirestore, collection, doc, setDoc, addDoc, getDoc, getDocs, deleteD
 const firebaseConfig = { apiKey:"AIzaSyBFGyn7umKJxiDmCawQwbPPhNfuU7RdC3g", authDomain:"sblight.firebaseapp.com", projectId:"sblight", storageBucket:"sblight.firebasestorage.app", messagingSenderId:"282434849415", appId:"1:282434849415:web:6f0ab3491f8edb79d9c622" };
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app), db = getFirestore(app);
-const ADMIN_EMAIL = "admin@sblight.com";
+const ADMIN_EMAIL = "admin@starflix.com";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let profile = null, titles = [], routeName = "home", myList = JSON.parse(localStorage.getItem("starflix_mylist")||"[]");
@@ -211,18 +229,22 @@ function render(){
         <label>Poster emoji</label><input id="a-emoji" placeholder="🎬" maxlength="2">
         <label>Overview</label><textarea id="a-overview" rows="3"></textarea>
         <label>Trailer YouTube video ID (optional)</label><input id="a-trailer" placeholder="e.g. dQw4w9WgXcQ">
+        <label>Watch / external link (optional)</label><input id="a-link" type="url" placeholder="https://…">
+        <label>Episodes — TV shows &amp; anime only (one per line: number | title | duration | link)</label><textarea id="a-episodes" rows="3" placeholder="1 | Pilot | 42 min | https://…&#10;2 | The Choice | 45 min |"></textarea>
         <br><button class="btn" style="width:100%;margin-top:16px" type="submit">Add title</button>
       </form>
       <h3 style="margin-top:28px">All titles (${titles.length})</h3>
       ${titles.length ? titles.map(t=>`<p style="padding:8px 0;border-bottom:1px solid #333">${esc(t.title)} <small style="color:#999">(${esc(t.type)} · ${t.year||""})</small> <button class="btn ghost small" style="float:right" onclick="SFX.del('${t.id}')">Delete</button></p>`).join("") : "<p style='color:#999'>No titles yet.</p>"}` 
-      : `<p style="color:#aaa;margin-top:12px">Only the admin can add titles. ${profile ? "Your account is not the admin account." : "Sign in first."}</p><p class="note" style="color:#888;margin-top:10px">Admin: sign up as <b>admin@sblight.com</b> (password at least 6 characters), then sign in.</p><button class="btn" style="margin-top:16px" onclick="SFX.openAuth('login')">Sign in</button>`}
+      : `<p style="color:#aaa;margin-top:12px">Only the admin can add titles. ${profile ? "Your account is not the admin account." : "Sign in first."}</p><p class="note" style="color:#888;margin-top:10px">Admin: sign up as <b>admin@starflix.com</b> (password at least 6 characters), then sign in.</p><button class="btn" style="margin-top:16px" onclick="SFX.openAuth('login')">Sign in</button>`}
     </div></section>`;
     const form = $("addForm");
     if(form) form.addEventListener("submit", async e=>{
       e.preventDefault();
-      const t = { title:$("a-title").value.trim(), type:$("a-type").value, year:+$("a-year").value||null, genres:$("a-genres").value.split(",").map(x=>x.trim()).filter(Boolean), rating:+$("a-rating").value||null, emoji:$("a-emoji").value||"🎬", overview:$("a-overview").value.trim(), trailer:$("a-trailer").value.trim(), color:"#"+Math.floor(Math.random()*0x666666+0x222222).toString(16), createdAt: Date.now() };
+      const episodes = $("a-episodes").value.split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(p=>p[0]).map(p=>({no:p[0], title:p[1]||("Episode "+p[0]), dur:p[2]||"", link:p[3]||""}));
+      const t = { title:$("a-title").value.trim(), type:$("a-type").value, year:+$("a-year").value||null, genres:$("a-genres").value.split(",").map(x=>x.trim()).filter(Boolean), rating:+$("a-rating").value||null, emoji:$("a-emoji").value||"🎬", overview:$("a-overview").value.trim(), trailer:$("a-trailer").value.trim(), link:$("a-link").value.trim(), episodes, color:"#"+Math.floor(Math.random()*0x666666+0x222222).toString(16), createdAt: Date.now() };
       try{ await addDoc(collection(db,"titles"), t); }catch(err){ const l = JSON.parse(localStorage.getItem("starflix_titles")||"[]"); l.push({...t, id:"local-"+Date.now()}); localStorage.setItem("starflix_titles", JSON.stringify(l)); }
-      $("addMsg").textContent = "Title added!"; $("addMsg").className="msg ok"; loadTitles();
+      $("addMsg").textContent = "Title added!"; $("addMsg").className="msg ok"; (function(){ const th = localStorage.getItem("starflix_theme") || "dark"; document.documentElement.setAttribute("data-theme", th); if(th==="light") document.getElementById("themeIcon").innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'; })();
+loadTitles();
     });
   } else if(routeName==="account"){
     appEl.innerHTML = `<section style="padding-top:110px"><div class="panel"><h2>Account</h2>
@@ -236,11 +258,16 @@ window.SFX = {
     $("detailBox").innerHTML = `<h2>${esc(t.title)}</h2><p style="color:#aaa;margin:8px 0">${t.year||""} · ${esc((t.genres||[]).join(", "))} · ★ ${t.rating||"—"}</p>
     ${t.trailer ? `<iframe src="https://www.youtube.com/embed/${esc(t.trailer)}" frameborder="0" allowfullscreen></iframe>` : `<video controls src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"></video><p style="color:#888;font-size:13px;margin-top:8px">Demo video — add a YouTube trailer ID in Admin to play the real trailer.</p>`}
     <p style="margin:14px 0">${esc(t.overview||"No overview yet.")}</p>
+    ${t.link ? `<p><a class="btn" href="${esc(t.link)}" target="_blank" rel="noopener">Open Watch Link ↗</a></p>` : ""}
+    ${(t.episodes && t.episodes.length) ? `<h3 style="margin:18px 0 10px">Episodes (${t.episodes.length})</h3>` + t.episodes.map(ep=>`<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #333"><b style="min-width:34px">E${esc(ep.no)}</b><span style="flex:1">${esc(ep.title)} <small style="color:#999">${esc(ep.dur||"")}</small></span>${ep.link ? `<a class="btn small" href="${esc(ep.link)}" target="_blank" rel="noopener">Watch ↗</a>` : `<button class="btn ghost small" onclick="SFX.playEp('${t.id}','${esc(ep.no)}')">▶ Play</button>`}</div>`).join("") : ""}
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="SFX.toggleList('${t.id}')">${myList.includes(t.id)?"✓ In My List":"＋ My List"}</button><button class="btn ghost" onclick="closeDetail()">Close</button></div>`;
     $("detailModal").classList.add("open"); },
   toggleList(id){ myList = myList.includes(id) ? myList.filter(x=>x!==id) : [...myList, id]; localStorage.setItem("starflix_mylist", JSON.stringify(myList)); toast(myList.includes(id)?"Added to My List":"Removed from My List"); render(); },
-  async del(id){ if(!confirm("Delete this title?")) return; try{ await deleteDoc(doc(db,"titles",id)); }catch(e){ const l = JSON.parse(localStorage.getItem("starflix_titles")||"[]").filter(t=>t.id!==id); localStorage.setItem("starflix_titles", JSON.stringify(l)); } loadTitles(); },
+  async del(id){ if(!confirm("Delete this title?")) return; try{ await deleteDoc(doc(db,"titles",id)); }catch(e){ const l = JSON.parse(localStorage.getItem("starflix_titles")||"[]").filter(t=>t.id!==id); localStorage.setItem("starflix_titles", JSON.stringify(l)); } (function(){ const th = localStorage.getItem("starflix_theme") || "dark"; document.documentElement.setAttribute("data-theme", th); if(th==="light") document.getElementById("themeIcon").innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'; })();
+loadTitles(); },
   openAuth(tab){ authTab(tab||"login"); $("authModal").classList.add("open"); },
+  playEp(id, no){ const t = titles.find(x=>x.id===id); if(!t) return; const v = $("detailBox").querySelector("video"); if(v){ v.scrollIntoView({behavior:"smooth"}); v.play().catch(()=>{}); } toast("Playing episode " + no + " — " + t.title); },
+  toggleTheme(){ const next = document.documentElement.getAttribute("data-theme")==="light" ? "dark" : "light"; document.documentElement.setAttribute("data-theme", next); localStorage.setItem("starflix_theme", next); $("themeIcon").innerHTML = next==="light" ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>' : '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>'; },
   async logout(){ await signOut(auth); profile=null; refreshAuth(); render(); toast("Logged out"); }
 };
 window.closeDetail = ()=>$("detailModal").classList.remove("open");
@@ -277,6 +304,7 @@ onAuthStateChanged(auth, async user=>{
   if(user){ const snap = await getDoc(doc(db,"users",user.uid)); profile = snap.exists() ? {uid:user.uid, ...snap.data()} : {uid:user.uid, name:user.email.split("@")[0], email:user.email, role:user.email===ADMIN_EMAIL?"admin":"user"}; }
   else profile=null; refreshAuth();
 });
+(function(){ const th = localStorage.getItem("starflix_theme") || "dark"; document.documentElement.setAttribute("data-theme", th); if(th==="light") document.getElementById("themeIcon").innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'; })();
 loadTitles();
 </script>
 </body>
