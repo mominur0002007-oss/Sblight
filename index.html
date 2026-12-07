@@ -3,97 +3,277 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Studio Black Light — Stories deserve the spotlight</title>
-<meta name="description" content="Studio Black Light is an independent entertainment publication covering cinema, anime, television and popular culture. Stories deserve the spotlight.">
-<meta property="og:title" content="Studio Black Light">
-<meta property="og:description" content="An independent entertainment publication covering cinema, anime, television and popular culture.">
-<meta property="og:type" content="website">
+<title>STARFLIX — Watch Movies, TV Shows &amp; Anime</title>
+<meta name="description" content="STARFLIX — a streaming home for movies, TV shows and anime.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
-<script src="data.js" defer></script>
-<script type="module" src="app.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#141414;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+  a{color:#fff;text-decoration:none}
+  header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:28px;padding:14px 4%;background:linear-gradient(#000 0%,transparent 100%);transition:background .3s}
+  header.solid{background:#141414}
+  .logo{color:#E50914;font-size:28px;font-weight:900;letter-spacing:2px;cursor:pointer}
+  nav{display:flex;gap:20px;font-size:14px}
+  nav a{color:#e5e5e5} nav a:hover,nav a.on{color:#fff;font-weight:600}
+  .spacer{flex:1}
+  .search{padding:7px 12px;background:rgba(0,0,0,.6);border:1px solid #555;color:#fff;border-radius:4px;width:170px}
+  .btn{background:#E50914;color:#fff;border:0;padding:9px 18px;border-radius:4px;font-weight:700;cursor:pointer;font-size:14px}
+  .btn.ghost{background:rgba(109,109,110,.7);color:#fff}
+  .btn.small{padding:6px 12px;font-size:13px}
+  .avatar{width:32px;height:32px;border-radius:4px;background:#E50914;display:inline-flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer}
+  main{padding-top:0}
+  .hero{min-height:82vh;display:flex;align-items:flex-end;padding:120px 4% 60px;background:linear-gradient(90deg,rgba(20,20,20,.95) 25%,rgba(20,20,20,.2)),#1c1c1c}
+  .hero h1{font-size:clamp(38px,6vw,64px);line-height:1.05}
+  .hero p{max-width:560px;color:#d5d5d5;margin:16px 0 24px;font-size:18px}
+  .hero .meta{color:#aaa;font-size:14px;margin-bottom:14px}
+  .hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+  section{padding:28px 4%}
+  h2{font-size:22px;margin-bottom:14px}
+  .row{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}
+  .card{flex:0 0 200px;background:#1f1f1f;border-radius:6px;overflow:hidden;cursor:pointer}
+  .card:hover{transform:scale(1.04);transition:transform .2s}
+  .card .art{height:280px;display:flex;align-items:center;justify-content:center;font-size:56px}
+  .card .info{padding:12px}
+  .card .info b{display:block;font-size:15px}
+  .card .info small{color:#aaa}
+  .empty{border:1px dashed #444;border-radius:8px;padding:36px;text-align:center;color:#aaa}
+  .empty b{color:#fff;display:block;font-size:18px;margin-bottom:6px}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+  .filters select,.filters input{background:#000;border:1px solid #444;color:#fff;padding:10px;border-radius:4px;font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+  .grid .card{flex:none}
+  .panel{background:#1f1f1f;border-radius:8px;padding:26px;max-width:560px;margin:20px auto}
+  .panel label{display:block;font-size:13px;color:#aaa;margin:14px 0 5px}
+  .panel input,.panel select,.panel textarea{width:100%;background:#000;border:1px solid #444;color:#fff;border-radius:4px;padding:11px;font-size:15px}
+  .msg{padding:12px;border-radius:4px;margin:12px 0;display:none;font-size:14px}
+  .msg.ok{display:block;background:#12351a;color:#a7e8b5}
+  .msg.err{display:block;background:#4a1414;color:#f3b0b0}
+  .tabs{display:flex;gap:8px;margin-bottom:10px}
+  .tabs button{background:#000;border:1px solid #444;color:#ccc;padding:8px 14px;cursor:pointer;border-radius:4px}
+  .tabs button.on{background:#E50914;border-color:#E50914;color:#fff}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+  .modal.open{display:flex}
+  .modal .box{background:#181818;border-radius:8px;max-width:680px;width:100%;padding:24px;max-height:90vh;overflow:auto}
+  .modal video,.modal iframe{width:100%;border-radius:6px;background:#000;min-height:300px}
+  footer{padding:40px 4%;color:#777;font-size:13px;border-top:1px solid #222;margin-top:30px}
+  footer .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:16px}
+  footer a{color:#777;display:block;padding:3px 0}
+  .hidden{display:none!important}
+  @media(max-width:700px){nav{display:none}nav.open{display:flex;flex-direction:column;position:absolute;top:60px;left:0;right:0;background:#141414;padding:16px} .menu{display:block!important} footer .cols{grid-template-columns:1fr 1fr}}
+  .menu{display:none;background:none;border:1px solid #555;color:#fff;padding:7px 12px;border-radius:4px;cursor:pointer}
+</style>
 </head>
 <body>
-<header class="masthead">
-  <div class="wrap">
-    <div class="top">
-      <a class="wordmark" href="#/">STUDIO <em>BLACK LIGHT</em><small>Stories deserve the spotlight</small></a>
-      <span class="date-line" id="dateLine"></span>
-      <button class="menu-btn" id="menuBtn" aria-label="Open navigation">Menu ☰</button>
-    </div>
-    <nav class="mainnav" id="mainNav" aria-label="Main navigation">
-      <a href="#/">Home</a>
-      <a href="#/cinema">Cinema</a>
-      <a href="#/anime">Anime</a>
-      <a href="#/series">Series</a>
-      <a href="#/editorial">Editorial</a>
-      <a href="#/watchlist">Watchlist</a>
-      <span class="spacer"></span>
-      <span class="search-inline"><input id="navSearch" type="search" placeholder="Search titles…" aria-label="Search titles"></span>
-      <button class="btn ghost small" id="authBtn">Sign in</button>
-    </nav>
-  </div>
+<header id="hdr">
+  <div class="logo" onclick="go('home')">STARFLIX</div>
+  <button class="menu" onclick="document.querySelector('nav').classList.toggle('open')">☰ Menu</button>
+  <nav id="nav">
+    <a href="#home" data-r="home" class="on">Home</a>
+    <a href="#movies" data-r="movies">Movies</a>
+    <a href="#series" data-r="series">TV Shows</a>
+    <a href="#anime" data-r="anime">Anime</a>
+    <a href="#mylist" data-r="mylist">My List</a>
+    <a href="#admin" data-r="admin">Admin</a>
+  </nav>
+  <span class="spacer"></span>
+  <input class="search" id="navSearch" placeholder="🔍 Titles, genres…" aria-label="Search">
+  <span id="authArea"><button class="btn small" onclick="openAuth('login')">Sign In</button></span>
+  <span id="userArea" class="hidden"><span class="avatar" id="avatar" onclick="go('account')">S</span></span>
 </header>
 
-<main id="app" class="wrap" aria-live="polite"></main>
-
-<section class="newsletter wrap" aria-label="Newsletter">
-  <p class="kicker">The Sunday Screening</p>
-  <h2>One email a week. The films and shows worth your evening.</h2>
-  <p>No hype, no spam — a short, considered letter from the editors every Sunday.</p>
-  <form id="newsForm" novalidate>
-    <input id="newsEmail" type="email" placeholder="Your email address" aria-label="Email address" required>
-    <button class="btn" type="submit">Subscribe</button>
-  </form>
-  <div id="newsMsg" class="msg" role="status"></div>
-</section>
+<main id="app"></main>
 
 <footer>
-  <div class="wrap">
-    <div class="cols">
-      <div>
-        <p class="wordmark" style="font-size:20px">STUDIO <em>BLACK LIGHT</em></p>
-        <p style="margin-top:12px;max-width:34ch">An independent digital entertainment publication covering cinema, anime, television, films, storytelling and popular culture.</p>
-        <p style="margin-top:12px">“Stories deserve the spotlight.”</p>
-      </div>
-      <div><h4>Sections</h4><a href="#/cinema">Cinema</a><a href="#/anime">Anime</a><a href="#/series">Series</a><a href="#/editorial">Editorial</a></div>
-      <div><h4>Discover</h4><a href="#/search">Search</a><a href="#/watchlist">Watchlist</a><a href="#/account">Your account</a></div>
-      <div><h4>About</h4><a href="#/editorial">About the editors</a><a href="#/">Contact</a><a href="https://github.com/mominur0002007-oss">GitHub</a></div>
-    </div>
-    <div class="fine"><span>© <span id="year">2026</span> Studio Black Light. All rights reserved.</span><span>Anime data: AniList · Editorial scores are SBL's own.</span></div>
+  <p style="color:#999">Questions? Contact us.</p>
+  <div class="cols">
+    <div><a href="#home">Home</a><a href="#movies">Movies</a><a href="#series">TV Shows</a></div>
+    <div><a href="#anime">Anime</a><a href="#mylist">My List</a><a href="#admin">Admin</a></div>
+    <div><a href="#account">Account</a><a href="#search">Search</a></div>
+    <div><a href="https://github.com/mominur0002007-oss">GitHub</a></div>
   </div>
+  <p style="margin-top:24px">© 2026 STARFLIX — clone built for personal use. Add your own titles from the Admin page. No content is included by default.</p>
 </footer>
 
-<div class="modal" id="authModal" role="dialog" aria-label="Sign in or sign up">
-  <div class="box">
+<div class="modal" id="detailModal" onclick="if(event.target===this)closeDetail()">
+  <div class="box" id="detailBox"></div>
+</div>
+
+<div class="modal" id="authModal">
+  <div class="box" style="max-width:480px">
     <div class="tabs">
-      <button id="tab-login" class="on" onclick="document.getElementById('form-login').classList.remove('hidden');document.getElementById('form-signup').classList.add('hidden');this.classList.add('on');document.getElementById('tab-signup').classList.remove('on')">Log in</button>
-      <button id="tab-signup" onclick="document.getElementById('form-signup').classList.remove('hidden');document.getElementById('form-login').classList.add('hidden');this.classList.add('on');document.getElementById('tab-login').classList.remove('on')">Sign up</button>
-      <button class="ghost" style="margin-left:auto" onclick="document.getElementById('authModal').classList.remove('open')">✕</button>
+      <button id="tab-login" class="on" onclick="authTab('login')">Sign In</button>
+      <button id="tab-signup" onclick="authTab('signup')">Sign Up</button>
+      <button style="margin-left:auto" onclick="closeAuth()">✕</button>
     </div>
-    <div id="authMsg" class="msg" role="status"></div>
+    <div id="authMsg" class="msg"></div>
     <form id="form-login">
       <label>Email</label><input id="li-email" type="email" required>
       <label>Password</label><input id="li-pass" type="password" required>
-      <br><button class="btn" style="width:100%;margin-top:16px" type="submit">Log in</button>
-      <p class="note">Admin: sign up first as admin@sblight.com, then log in here — the account is recognised as admin.</p>
+      <br><button class="btn" style="width:100%;margin-top:16px" type="submit">Sign In</button>
     </form>
     <form id="form-signup" class="hidden">
-      <label>Your name</label><input id="su-name" required>
+      <label>Name</label><input id="su-name" required>
       <label>Email</label><input id="su-email" type="email" required>
       <label>Password</label><input id="su-pass" type="password" required minlength="6" placeholder="At least 6 characters">
-      <br><button class="btn" style="width:100%;margin-top:16px" type="submit">Create account</button>
-      <p class="note">Accounts are stored securely with Firebase Authentication.</p>
+      <br><button class="btn" style="width:100%;margin-top:16px" type="submit">Sign Up</button>
     </form>
   </div>
 </div>
 
-<div id="toast" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a1a1a;border:1px solid #C9C9C4;padding:12px 22px;display:none;z-index:99;font-size:14px"></div>
-<script>
-  document.getElementById("dateLine").textContent = new Date().toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+<div id="toast" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;border:1px solid #E50914;padding:12px 22px;border-radius:6px;display:none;z-index:200"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, addDoc, getDoc, getDocs, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = { apiKey:"AIzaSyBFGyn7umKJxiDmCawQwbPPhNfuU7RdC3g", authDomain:"sblight.firebaseapp.com", projectId:"sblight", storageBucket:"sblight.firebasestorage.app", messagingSenderId:"282434849415", appId:"1:282434849415:web:6f0ab3491f8edb79d9c622" };
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app), db = getFirestore(app);
+const ADMIN_EMAIL = "admin@sblight.com";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let profile = null, titles = [], routeName = "home", myList = JSON.parse(localStorage.getItem("starflix_mylist")||"[]");
+
+function toast(t){ const e=$("toast"); e.textContent=t; e.style.display="block"; setTimeout(()=>e.style.display="none",3000); }
+async function loadTitles(){
+  try{ const snap = await getDocs(collection(db,"titles")); titles = snap.docs.map(d=>({id:d.id, ...d.data()})); }
+  catch(e){ titles = JSON.parse(localStorage.getItem("starflix_titles")||"[]"); }
+  render();
+}
+function go(r){ location.hash = "#"+r; }
+window.go = go;
+function card(t){
+  return `<div class="card" onclick="SFX.open('${t.id}')">
+    <div class="art" style="background:${esc(t.color||"#333")}">${esc(t.emoji||"🎬")}</div>
+    <div class="info"><b>${esc(t.title)}</b><small>${t.year||""} · ${esc((t.genres||[]).join(", "))} · ★ ${t.rating||"—"}</small></div>
+  </div>`;
+}
+function emptyState(what){
+  return `<div class="empty"><b>No ${what} yet</b>This library is empty. ${profile && profile.role==="admin" ? "Add titles from the Admin page and they will appear here." : "Ask the admin to add titles, or sign in as admin to add them yourself."}<br><br><button class="btn" onclick="go('admin')">Go to Admin</button></div>`;
+}
+function row(title, list){
+  return `<section><h2>${title}</h2>${list.length ? `<div class="row">${list.map(card).join("")}</div>` : emptyState(title.toLowerCase())}</section>`;
+}
+function render(){
+  const appEl = $("app");
+  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on", a.dataset.r===routeName));
+  if(routeName==="home"){
+    const f = titles[0];
+    appEl.innerHTML = `
+    <div class="hero">
+      <div>${f ? `<p class="meta">★ ${esc(f.rating||"")} · ${f.year||""} · ${esc((f.genres||[]).join(", "))}</p><h1>${esc(f.title)}</h1><p>${esc(f.overview||"")}</p>
+      <div class="cta"><button class="btn" onclick="SFX.open('${f.id}')">▶ Play</button><button class="btn ghost" onclick="SFX.toggleList('${f.id}')">＋ My List</button></div>`
+      : `<h1>Your streaming home.<br>Empty, ready for your titles.</h1><p>Add movies, TV shows and anime from the Admin page — they will appear here as posters, rows and detail pages.</p>
+      <div class="cta"><button class="btn" onclick="go('admin')">＋ Add your first title</button><button class="btn ghost" onclick="SFX.openAuth('signup')">Create account</button></div>`}
+      </div>
+    </div>
+    ${row("Trending Now", titles.slice(0,10))}
+    ${row("Movies", titles.filter(t=>t.type==="movie"))}
+    ${row("TV Shows", titles.filter(t=>t.type==="series"))}
+    ${row("Anime", titles.filter(t=>t.type==="anime"))}`;
+  } else if(["movies","series","anime"].includes(routeName)){
+    const type = routeName==="movies" ? "movie" : routeName;
+    const list = titles.filter(t=>t.type===type);
+    appEl.innerHTML = `<section style="padding-top:110px"><h2 style="font-size:32px">${routeName==="movies"?"Movies":routeName==="series"?"TV Shows":"Anime"}</h2>
+    <div class="filters"><select id="f-genre" onchange="render()"><option value="">All genres</option>${[...new Set(list.flatMap(t=>t.genres||[]))].map(g=>`<option>${esc(g)}</option>`).join("")}</select>
+    <select id="f-sort" onchange="render()"><option value="rating">Top rated</option><option value="year">Newest</option><option value="az">A–Z</option></select></div>
+    <div id="browseOut"></div></section>`;
+    let l = [...list];
+    const g = $("f-genre")?.value, s = $("f-sort")?.value || "rating";
+    if(g) l = l.filter(t=>(t.genres||[]).includes(g));
+    if(s==="rating") l.sort((a,b)=>(b.rating||0)-(a.rating||0));
+    if(s==="year") l.sort((a,b)=>(b.year||0)-(a.year||0));
+    if(s==="az") l.sort((a,b)=>a.title.localeCompare(b.title));
+    $("browseOut").innerHTML = l.length ? `<div class="grid">${l.map(card).join("")}</div>` : emptyState(routeName);
+  } else if(routeName==="mylist"){
+    const list = titles.filter(t=>myList.includes(t.id));
+    appEl.innerHTML = `<section style="padding-top:110px"><h2 style="font-size:32px">My List</h2>${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : emptyState("saved titles")}</section>`;
+  } else if(routeName==="search"){
+    const q = ($("navSearch").value||"").toLowerCase();
+    const list = titles.filter(t=>(t.title+" "+(t.genres||[]).join(" ")).toLowerCase().includes(q));
+    appEl.innerHTML = `<section style="padding-top:110px"><h2 style="font-size:32px">Search results${q?` for “${esc(q)}”`:""}</h2>${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><b>Nothing found</b>Try another title or genre.</div>`}</section>`;
+  } else if(routeName==="admin"){
+    appEl.innerHTML = `<section style="padding-top:110px"><div class="panel">
+      <h2>Add a title</h2>
+      ${profile && profile.role==="admin" ? `
+      <div id="addMsg" class="msg"></div>
+      <form id="addForm">
+        <label>Title</label><input id="a-title" required>
+        <label>Type</label><select id="a-type"><option value="movie">Movie</option><option value="series">TV Show</option><option value="anime">Anime</option></select>
+        <label>Year</label><input id="a-year" type="number" placeholder="2026">
+        <label>Genres (comma separated)</label><input id="a-genres" placeholder="Action, Drama">
+        <label>Rating (0–10)</label><input id="a-rating" type="number" step="0.1" min="0" max="10" placeholder="8.5">
+        <label>Poster emoji</label><input id="a-emoji" placeholder="🎬" maxlength="2">
+        <label>Overview</label><textarea id="a-overview" rows="3"></textarea>
+        <label>Trailer YouTube video ID (optional)</label><input id="a-trailer" placeholder="e.g. dQw4w9WgXcQ">
+        <br><button class="btn" style="width:100%;margin-top:16px" type="submit">Add title</button>
+      </form>
+      <h3 style="margin-top:28px">All titles (${titles.length})</h3>
+      ${titles.length ? titles.map(t=>`<p style="padding:8px 0;border-bottom:1px solid #333">${esc(t.title)} <small style="color:#999">(${esc(t.type)} · ${t.year||""})</small> <button class="btn ghost small" style="float:right" onclick="SFX.del('${t.id}')">Delete</button></p>`).join("") : "<p style='color:#999'>No titles yet.</p>"}` 
+      : `<p style="color:#aaa;margin-top:12px">Only the admin can add titles. ${profile ? "Your account is not the admin account." : "Sign in first."}</p><p class="note" style="color:#888;margin-top:10px">Admin: sign up as <b>admin@sblight.com</b> (password at least 6 characters), then sign in.</p><button class="btn" style="margin-top:16px" onclick="SFX.openAuth('login')">Sign in</button>`}
+    </div></section>`;
+    const form = $("addForm");
+    if(form) form.addEventListener("submit", async e=>{
+      e.preventDefault();
+      const t = { title:$("a-title").value.trim(), type:$("a-type").value, year:+$("a-year").value||null, genres:$("a-genres").value.split(",").map(x=>x.trim()).filter(Boolean), rating:+$("a-rating").value||null, emoji:$("a-emoji").value||"🎬", overview:$("a-overview").value.trim(), trailer:$("a-trailer").value.trim(), color:"#"+Math.floor(Math.random()*0x666666+0x222222).toString(16), createdAt: Date.now() };
+      try{ await addDoc(collection(db,"titles"), t); }catch(err){ const l = JSON.parse(localStorage.getItem("starflix_titles")||"[]"); l.push({...t, id:"local-"+Date.now()}); localStorage.setItem("starflix_titles", JSON.stringify(l)); }
+      $("addMsg").textContent = "Title added!"; $("addMsg").className="msg ok"; loadTitles();
+    });
+  } else if(routeName==="account"){
+    appEl.innerHTML = `<section style="padding-top:110px"><div class="panel"><h2>Account</h2>
+    ${profile ? `<p style="margin-top:12px">Signed in as <b>${esc(profile.name)}</b> (${esc(profile.email)})${profile.role==="admin"?" — Admin":""}</p><button class="btn ghost" style="margin-top:16px" onclick="SFX.logout()">Log out</button>`
+    : `<p style="margin-top:12px;color:#aaa">You are not signed in.</p><button class="btn" style="margin-top:16px" onclick="SFX.openAuth('login')">Sign in</button>`}
+    </div></section>`;
+  }
+}
+window.SFX = {
+  open(id){ const t = titles.find(x=>x.id===id); if(!t) return;
+    $("detailBox").innerHTML = `<h2>${esc(t.title)}</h2><p style="color:#aaa;margin:8px 0">${t.year||""} · ${esc((t.genres||[]).join(", "))} · ★ ${t.rating||"—"}</p>
+    ${t.trailer ? `<iframe src="https://www.youtube.com/embed/${esc(t.trailer)}" frameborder="0" allowfullscreen></iframe>` : `<video controls src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"></video><p style="color:#888;font-size:13px;margin-top:8px">Demo video — add a YouTube trailer ID in Admin to play the real trailer.</p>`}
+    <p style="margin:14px 0">${esc(t.overview||"No overview yet.")}</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="SFX.toggleList('${t.id}')">${myList.includes(t.id)?"✓ In My List":"＋ My List"}</button><button class="btn ghost" onclick="closeDetail()">Close</button></div>`;
+    $("detailModal").classList.add("open"); },
+  toggleList(id){ myList = myList.includes(id) ? myList.filter(x=>x!==id) : [...myList, id]; localStorage.setItem("starflix_mylist", JSON.stringify(myList)); toast(myList.includes(id)?"Added to My List":"Removed from My List"); render(); },
+  async del(id){ if(!confirm("Delete this title?")) return; try{ await deleteDoc(doc(db,"titles",id)); }catch(e){ const l = JSON.parse(localStorage.getItem("starflix_titles")||"[]").filter(t=>t.id!==id); localStorage.setItem("starflix_titles", JSON.stringify(l)); } loadTitles(); },
+  openAuth(tab){ authTab(tab||"login"); $("authModal").classList.add("open"); },
+  async logout(){ await signOut(auth); profile=null; refreshAuth(); render(); toast("Logged out"); }
+};
+window.closeDetail = ()=>$("detailModal").classList.remove("open");
+window.closeAuth = ()=>$("authModal").classList.remove("open");
+function authTab(tab){ ["login","signup"].forEach(t=>{ $("form-"+t).classList.toggle("hidden", t!==tab); $("tab-"+t).classList.toggle("on", t===tab); }); }
+function refreshAuth(){
+  $("authArea").classList.toggle("hidden", !!profile);
+  $("userArea").classList.toggle("hidden", !profile);
+  if(profile) $("avatar").textContent = profile.name[0].toUpperCase();
+}
+$("form-signup").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const name=$("su-name").value.trim(), email=$("su-email").value.trim().toLowerCase(), pass=$("su-pass").value;
+  try{ const c = await createUserWithEmailAndPassword(auth,email,pass);
+    const role = email===ADMIN_EMAIL?"admin":"user";
+    await setDoc(doc(db,"users",c.user.uid), {name,email,role,createdAt:serverTimestamp()});
+    profile={uid:c.user.uid,name,email,role}; $("authMsg").textContent="Account created — welcome, "+name+"!"; $("authMsg").className="msg ok"; refreshAuth(); setTimeout(closeAuth,800); render();
+  }catch(err){ $("authMsg").textContent = err.code==="auth/email-already-in-use"?"That email already has an account — sign in instead.":err.code==="auth/weak-password"?"Password must be at least 6 characters.":err.message; $("authMsg").className="msg err"; }
+});
+$("form-login").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const email=$("li-email").value.trim().toLowerCase(), pass=$("li-pass").value;
+  try{ const c = await signInWithEmailAndPassword(auth,email,pass);
+    const snap = await getDoc(doc(db,"users",c.user.uid));
+    profile = snap.exists() ? {uid:c.user.uid, ...snap.data()} : {uid:c.user.uid, name:email.split("@")[0], email, role:email===ADMIN_EMAIL?"admin":"user"};
+    $("authMsg").textContent="Welcome back!"; $("authMsg").className="msg ok"; refreshAuth(); setTimeout(closeAuth,800); render();
+  }catch(err){ $("authMsg").textContent="Wrong email or password."; $("authMsg").className="msg err"; }
+});
+$("navSearch").addEventListener("keydown", e=>{ if(e.key==="Enter"){ routeName="search"; render(); } });
+window.addEventListener("scroll", ()=>$("hdr").classList.toggle("solid", window.scrollY>40));
+window.addEventListener("hashchange", ()=>{ routeName = (location.hash||"#home").replace("#","") || "home"; if(routeName==="search"){} render(); });
+routeName = (location.hash||"#home").replace("#","") || "home";
+onAuthStateChanged(auth, async user=>{
+  if(user){ const snap = await getDoc(doc(db,"users",user.uid)); profile = snap.exists() ? {uid:user.uid, ...snap.data()} : {uid:user.uid, name:user.email.split("@")[0], email:user.email, role:user.email===ADMIN_EMAIL?"admin":"user"}; }
+  else profile=null; refreshAuth();
+});
+loadTitles();
 </script>
 </body>
 </html>
