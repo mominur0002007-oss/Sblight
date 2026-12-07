@@ -38,7 +38,7 @@ function grid(list, start=0, end=shown){ return `<div class="tgrid">${list.slice
 function loadMoreBtn(list){
   return list.length > shown ? `<div style="margin-top:24px"><button class="btn ghost" onclick="SBLApp.more()">Load more (${list.length - shown} remaining)</button></div>` : "";
 }
-window.SBLApp = { toggleWl, more(){ shown += 8; route(); }, closeAuth(){ $("authModal").classList.remove("open"); }, openAuth(tab){ showAuthTab(tab||"login"); $("authModal").classList.add("open"); }, setFilter(){ route(); } };
+window.SBLApp = { toggleWl, more(){ shown += 8; if(currentList) applyList(currentList); else if($("searchOut")) applySearch(); else route(); }, closeAuth(){ $("authModal").classList.remove("open"); }, openAuth(tab){ showAuthTab(tab||"login"); $("authModal").classList.add("open"); }, setFilter(){ if(currentList) applyList(currentList); else if($("searchOut")) applySearch(); else route(); } };
 
 /* ---------- views ---------- */
 function viewHome(){
@@ -220,7 +220,7 @@ $("form-login").addEventListener("submit", async e=>{
   try{ const c = await signInWithEmailAndPassword(auth,email,pass); await loadProfile(c.user); $("authMsg").textContent="Welcome back, "+profile.name+"!"; $("authMsg").className="msg ok"; refreshAuthUI(); setTimeout(()=>SBLApp.closeAuth(),800); route();
   }catch(err){ $("authMsg").textContent="Wrong email or password."; $("authMsg").className="msg err"; }
 });
-$("navSearch").addEventListener("input", e=>{ location.hash = "#/search?q=" + encodeURIComponent(e.target.value); });
+$("navSearch").addEventListener("keydown", e=>{ if(e.key==="Enter"){ location.hash = "#/search?q=" + encodeURIComponent(e.target.value); } });
 $("newsForm").addEventListener("submit", async e=>{
   e.preventDefault();
   const email = $("newsEmail").value.trim();
