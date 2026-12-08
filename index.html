@@ -40,6 +40,7 @@
   .search-wrap svg{flex:none;color:var(--muted)}
   .search{flex:1;min-width:0;padding:0;background:transparent;border:0;color:var(--text);border-radius:0;outline:none;font-size:14px}
   .search::placeholder{color:var(--muted)}
+  input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
   .search-clear{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px;padding:2px 6px;display:none}
   .search-wrap.has-text .search-clear{display:block}
   [data-theme="light"] .search-wrap{background:rgba(255,255,255,.9);border-color:#ccc}
@@ -53,7 +54,7 @@
   .btn{background:#1763e8;color:#fff;border:0;padding:9px 18px;border-radius:4px;font-weight:700;cursor:pointer;font-size:14px}
   .btn.ghost{background:rgba(109,109,110,.7);color:#fff}
   .btn.small{padding:6px 12px;font-size:13px}
-  .avatar{width:32px;height:32px;border-radius:4px;background:#1763e8;display:inline-flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer}
+  .avatar{width:32px;height:32px;border-radius:4px;background:#1763e8;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer}
   main{padding-top:0}
   .hero{min-height:60vh;display:flex;align-items:flex-end;padding:120px 4% 60px;background:linear-gradient(90deg,rgba(20,20,20,.95) 25%,rgba(20,20,20,.2)),#1c1c1c}
   .hero h1{font-size:clamp(38px,6vw,64px);line-height:1.05}
@@ -63,7 +64,7 @@
   section{padding:28px 4%}
   h2{font-size:22px;margin-bottom:14px}
   .row{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}
-  .card{flex:0 0 200px;background:#1f1f1f;border-radius:6px;overflow:hidden;cursor:pointer}
+  .card{flex:0 0 200px;background:var(--card);border-radius:6px;overflow:hidden;cursor:pointer}
   .card:hover{transform:scale(1.04);transition:transform .2s}
   .card .art{height:280px;display:flex;align-items:center;justify-content:center;font-size:56px}
   .card .info{padding:12px}
@@ -90,7 +91,7 @@
   #authModal .tabs button{flex:1;border:0;border-radius:999px;padding:10px;font-weight:600;color:var(--muted)}
   #authModal .tabs button.on{background:#1763e8;color:#fff}
   #authModal label{display:block;font-size:13px;font-weight:600;color:var(--text);text-transform:none;letter-spacing:0;margin:14px 0 6px}
-  #authModal input{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:13px 14px;font-size:15px}
+  #authModal input{background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:13px 14px;font-size:15px}
   #authModal input:focus{outline:none;border-color:#1763e8;box-shadow:0 0 0 3px rgba(23,99,232,.25)}
   #authModal .btn{border-radius:10px;padding:13px;font-size:15px;text-transform:none;letter-spacing:0}
   #authModal .pw-wrap{position:relative}
@@ -225,7 +226,7 @@
     <br><button class="btn" style="width:100%" onclick="SFX.closeSettings()">Done</button>
   </div>
 </div>
-<div id="toast" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;border:1px solid #1763e8;padding:12px 22px;border-radius:6px;display:none;z-index:200"></div>
+<div id="toast" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;border:1px solid #1763e8;padding:12px 22px;border-radius:6px;display:none;z-index:200"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
