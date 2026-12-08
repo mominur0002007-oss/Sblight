@@ -26,6 +26,8 @@
   [data-theme="light"] header.solid{background:#f5f5f5}
   [data-theme="light"] .search{background:#fff;border-color:#ccc;color:#111}
   [data-theme="light"] .hero{background:linear-gradient(90deg,rgba(245,245,245,.95) 25%,rgba(245,245,245,.2)),#e5e5e5}
+  [data-theme="light"] .hero p{color:#444}
+  [data-theme="light"] .hero .meta{color:#666}
   a{color:var(--text);text-decoration:none}
   header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 4%;background:linear-gradient(#000 0%,transparent 100%);transition:background .3s}
   header.solid{background:#141414}
@@ -53,7 +55,7 @@
   .btn.small{padding:6px 12px;font-size:13px}
   .avatar{width:32px;height:32px;border-radius:4px;background:#1763e8;display:inline-flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer}
   main{padding-top:0}
-  .hero{min-height:82vh;display:flex;align-items:flex-end;padding:120px 4% 60px;background:linear-gradient(90deg,rgba(20,20,20,.95) 25%,rgba(20,20,20,.2)),#1c1c1c}
+  .hero{min-height:60vh;display:flex;align-items:flex-end;padding:120px 4% 60px;background:linear-gradient(90deg,rgba(20,20,20,.95) 25%,rgba(20,20,20,.2)),#1c1c1c}
   .hero h1{font-size:clamp(38px,6vw,64px);line-height:1.05}
   .hero p{max-width:560px;color:#d5d5d5;margin:16px 0 24px;font-size:18px}
   .hero .meta{color:#ddd;font-size:14px;margin-bottom:14px}
@@ -73,7 +75,7 @@
   .filters select,.filters input{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:4px;font-size:14px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
   .grid .card{flex:none}
-  .panel{background:#1f1f1f;border-radius:8px;padding:26px;max-width:560px;margin:20px auto}
+  .panel{background:var(--surface);border-radius:8px;padding:26px;max-width:560px;margin:20px auto}
   .panel label{display:block;font-size:13px;color:var(--muted);margin:14px 0 5px}
   .panel input,.panel select,.panel textarea{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:11px;font-size:15px}
   .msg{padding:12px;border-radius:4px;margin:12px 0;display:none;font-size:14px}
@@ -87,7 +89,7 @@
   #authModal .tabs{background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:4px;margin-bottom:20px}
   #authModal .tabs button{flex:1;border:0;border-radius:999px;padding:10px;font-weight:600;color:var(--muted)}
   #authModal .tabs button.on{background:#1763e8;color:#fff}
-  #authModal label{font-size:13px;font-weight:600;color:var(--text);text-transform:none;letter-spacing:0;margin:14px 0 6px}
+  #authModal label{display:block;font-size:13px;font-weight:600;color:var(--text);text-transform:none;letter-spacing:0;margin:14px 0 6px}
   #authModal input{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:13px 14px;font-size:15px}
   #authModal input:focus{outline:none;border-color:#1763e8;box-shadow:0 0 0 3px rgba(23,99,232,.25)}
   #authModal .btn{border-radius:10px;padding:13px;font-size:15px;text-transform:none;letter-spacing:0}
@@ -99,14 +101,14 @@
   .tabs button.on{background:#1763e8;border-color:#1763e8;color:#fff}
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
   .modal.open{display:flex}
-  .modal .box{background:#181818;border-radius:8px;max-width:680px;width:100%;padding:24px;max-height:90vh;overflow:auto}
+  .modal .box{background:var(--surface);border-radius:8px;max-width:680px;width:100%;padding:24px;max-height:90vh;overflow:auto}
   .modal video,.modal iframe{width:100%;border-radius:6px;background:#000;min-height:300px}
   footer{padding:40px 4%;color:#777;font-size:13px;border-top:1px solid #222;margin-top:30px}
   footer .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:16px}
   footer a{color:#777;display:block;padding:3px 0}
   .hidden{display:none!important}
   body{padding-bottom:70px}
-  .bottombar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#0f0f0f;border-top:1px solid #222;display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+  .bottombar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--bg);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
   .bottombar a{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:11px;padding:4px 8px;min-width:56px}
   .bottombar a .ic{font-size:22px;line-height:1}
   .bottombar a.on{color:#1763e8}
@@ -160,7 +162,7 @@
     <button class="search-clear" id="searchClear" aria-label="Clear search" onclick="SFX.clearSearch()">✕</button>
   </div>
   <button class="settings-btn" onclick="SFX.openSettings()" aria-label="Open settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
-  <span id="authArea"><button class="btn small" onclick="openAuth('login')">Sign In</button></span>
+  <span id="authArea"><button class="btn small" onclick="SFX.openAuth('login')">Sign In</button></span>
   <span id="userArea" class="hidden"><span class="avatar" id="avatar" onclick="go('account')">S</span></span>
 </header>
 
@@ -200,7 +202,7 @@
       <label>Password</label>
       <div class="pw-wrap"><input id="su-pass" type="password" required minlength="6" placeholder="At least 6 characters"><button type="button" onclick="SFX.togglePw('su-pass',this)">Show</button></div>
       <br><button class="btn" style="width:100%;margin-top:18px" type="submit">Create Account</button>
-      <p class="note" style="text-align:center">Admin: sign up as <b>admin@sblight.com</b> to become admin.</p>
+      <p class="note" style="text-align:center">Create your account to save titles to My List.</p>
     </form>
   </div>
 </div>
@@ -291,7 +293,7 @@ function render(){
     $("browseOut").innerHTML = l.length ? `<div class="grid">${l.map(card).join("")}</div>` : emptyState(routeName);
   } else if(routeName==="mylist"){
     const list = titles.filter(t=>myList.includes(t.id));
-    appEl.innerHTML = `<section style="padding-top:110px"><h2 style="font-size:32px">My List</h2>${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : emptyState("saved titles")}</section>`;
+    appEl.innerHTML = `<section style="padding-top:110px"><h2 style="font-size:32px">My List</h2>${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><b>No saved titles yet</b>You haven't saved any titles yet. Tap ＋ My List on any title to save it here.</div>`}</section>`;
   } else if(routeName==="search"){
     const q = ($("navSearch").value||"").toLowerCase();
     const list = titles.filter(t=>(t.title+" "+(t.genres||[]).join(" ")).toLowerCase().includes(q));
@@ -318,7 +320,7 @@ function render(){
       </form>
       <h3 style="margin-top:28px">All titles (${titles.length})</h3>
       ${titles.length ? titles.map(t=>`<p style="padding:8px 0;border-bottom:1px solid #333">${esc(t.title)} <small style="color:var(--muted)">(${esc(t.type)} · ${t.year||""})</small> <button class="btn ghost small" style="float:right" onclick="SFX.del('${t.id}')">Delete</button></p>`).join("") : "<p style='color:var(--muted)'>No titles yet.</p>"}` 
-      : `<p style="color:var(--muted);margin-top:12px">Only the admin can add titles. ${profile ? "Your account is not the admin account." : "Sign in first."}</p><p class="note" style="color:var(--muted);margin-top:10px">Admin: sign up as <b>admin@sblight.com</b> (password at least 6 characters), then sign in.</p><button class="btn" style="margin-top:16px" onclick="SFX.openAuth('login')">Sign in</button>`}
+      : `<p style="color:var(--muted);margin-top:12px">Only the admin can add titles. ${profile ? "Your account is not the admin account." : "Sign in first."}</p><p class="note" style="color:var(--muted);margin-top:10px">Sign in with the admin account to add titles.</p><button class="btn" style="margin-top:16px" onclick="SFX.openAuth('login')">Sign in</button>`}
     </div></section>`;
     const form = $("addForm");
     if(form) form.addEventListener("submit", async e=>{
@@ -355,13 +357,13 @@ loadTitles(); },
   closeSettings(){ $("settingsModal").classList.remove("open"); },
   setTheme(mode){ document.documentElement.setAttribute("data-theme", mode); localStorage.setItem("sblight_theme", mode); $("themeDark").classList.toggle("on", mode!=="light"); $("themeLight").classList.toggle("on", mode==="light"); toast(mode==="light" ? "Light mode on" : "Dark mode on"); },
   clearList(){ myList=[]; localStorage.setItem("sblight_mylist", JSON.stringify(myList)); toast("My List cleared"); render(); },
-  clearSearch(){ $("navSearch").value=""; $("searchWrap").classList.remove("has-text"); $("navSearch").focus(); },
+  clearSearch(){ $("navSearch").value=""; $("searchWrap").classList.remove("has-text"); location.hash="#home"; routeName="home"; render(); $("navSearch").focus(); },
   toggleTheme(){ const next = document.documentElement.getAttribute("data-theme")==="light" ? "dark" : "light"; document.documentElement.setAttribute("data-theme", next); localStorage.setItem("sblight_theme", next); },
   async logout(){ await signOut(auth); profile=null; refreshAuth(); render(); toast("Logged out"); }
 };
 window.closeDetail = ()=>$("detailModal").classList.remove("open");
 window.closeAuth = ()=>$("authModal").classList.remove("open");
-window.authTab = function authTab(tab){ ["login","signup"].forEach(t=>{ $("form-"+t).classList.toggle("hidden", t!==tab); $("tab-"+t).classList.toggle("on", t===tab); }); }
+window.authTab = function authTab(tab){ ["login","signup"].forEach(t=>{ $("form-"+t).classList.toggle("hidden", t!==tab); $("tab-"+t).classList.toggle("on", t===tab); }); const sub=document.querySelector("#authModal .auth-sub"); if(sub) sub.textContent = tab==="signup" ? "Create your SBLIGHT account." : "Welcome back — sign in to continue watching."; }
 function refreshAuth(){
   $("authArea").classList.toggle("hidden", !!profile);
   $("userArea").classList.toggle("hidden", !profile);
