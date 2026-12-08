@@ -224,6 +224,7 @@
     <button class="btn ghost" onclick="SFX.clearList()">Clear My List</button>
     <h3 style="margin:22px 0 8px;font-size:15px">Account</h3>
     <p style="color:var(--muted);font-size:14px" id="settingsAccount">Not signed in.</p>
+    <button class="btn ghost" id="settingsAdminBtn" style="width:100%;margin-top:12px;display:none" onclick="SFX.closeSettings();go('admin')">Open Admin panel</button>
     <br><button class="btn" style="width:100%" onclick="SFX.closeSettings()">Done</button>
   </div>
 </div>
@@ -373,7 +374,7 @@ loadTitles();
     });
   } else if(routeName==="account"){
     appEl.innerHTML = `<section style="padding-top:110px"><div class="panel"><h2>Account</h2>
-    ${profile ? `<p style="margin-top:12px">Signed in as <b>${esc(profile.name)}</b> (${esc(profile.email)})${profile.role==="admin"?" — Admin":""}</p><button class="btn ghost" style="margin-top:16px" onclick="SFX.logout()">Log out</button>`
+    ${profile ? `<p style="margin-top:12px">Signed in as <b>${esc(profile.name)}</b> (${esc(profile.email)})${profile.role==="admin"?" — Admin":""}</p>${profile.role==="admin"?`<button class="btn" style="margin-top:16px" onclick="go('admin')">Open Admin panel</button>`:""}<button class="btn ghost" style="margin-top:16px" onclick="SFX.logout()">Log out</button>`
     : `<p style="margin-top:12px;color:var(--muted)">You are not signed in.</p><button class="btn" style="margin-top:16px" onclick="SFX.openAuth('login')">Sign in</button>`}
     </div></section>`;
   }
@@ -418,7 +419,7 @@ loadTitles(); },
   openAuth(tab){ window.authTab(tab||"login"); $("authModal").classList.add("open"); },
   playEp(id, no){ const t = titles.find(x=>x.id===id); if(!t) return; const v = $("detailBox").querySelector("video"); if(v){ v.scrollIntoView({behavior:"smooth"}); v.play().catch(()=>{}); } toast("Playing episode " + no + " — " + t.title); },
   togglePw(id, btn){ const el = $(id); el.type = el.type==="password" ? "text" : "password"; btn.textContent = el.type==="password" ? "Show" : "Hide"; },
-  openSettings(){ $("settingsAccount").textContent = profile ? ("Signed in as " + profile.name + " (" + profile.email + ")") : "Not signed in."; const th = document.documentElement.getAttribute("data-theme")||"dark"; $("themeDark").classList.toggle("on", th!=="light"); $("themeLight").classList.toggle("on", th==="light"); $("settingsModal").classList.add("open"); },
+  openSettings(){ $("settingsAccount").textContent = profile ? ("Signed in as " + profile.name + " (" + profile.email + ")") : "Not signed in."; const ab=$("settingsAdminBtn"); if(ab) ab.style.display = (profile && profile.role==="admin") ? "block" : "none"; const th = document.documentElement.getAttribute("data-theme")||"dark"; $("themeDark").classList.toggle("on", th!=="light"); $("themeLight").classList.toggle("on", th==="light"); $("settingsModal").classList.add("open"); },
   closeSettings(){ $("settingsModal").classList.remove("open"); },
   setTheme(mode){ document.documentElement.setAttribute("data-theme", mode); localStorage.setItem("sblight_theme", mode); $("themeDark").classList.toggle("on", mode!=="light"); $("themeLight").classList.toggle("on", mode==="light"); toast(mode==="light" ? "Light mode on" : "Dark mode on"); },
   clearList(){ myList=[]; localStorage.setItem("sblight_mylist", JSON.stringify(myList)); toast("My List cleared"); render(); },
