@@ -230,7 +230,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, addDoc, getDoc, getDocs, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, getDoc, getDocs, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = { apiKey:"AIzaSyBFGyn7umKJxiDmCawQwbPPhNfuU7RdC3g", authDomain:"sblight.firebaseapp.com", projectId:"sblight", storageBucket:"sblight.firebasestorage.app", messagingSenderId:"282434849415", appId:"1:282434849415:web:6f0ab3491f8edb79d9c622" };
 const app = initializeApp(firebaseConfig);
@@ -238,7 +238,7 @@ const auth = getAuth(app), db = getFirestore(app);
 const ADMIN_EMAIL = "admin@sblight.com";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let profile = null, titles = [], routeName = "home", myList = JSON.parse(localStorage.getItem("sblight_mylist")||"[]");
+let profile = null, titles = [], routeName = "home", myList = JSON.parse(localStorage.getItem("sblight_mylist")||"[]"), editingId = null;
 
 function toast(t){ const e=$("toast"); e.textContent=t; e.style.display="block"; setTimeout(()=>e.style.display="none",3000); }
 async function loadTitles(){
@@ -308,18 +308,19 @@ function render(){
         <label>Type *</label><select id="a-type"><option value="movie">Movie</option><option value="series">TV</option><option value="anime">Anime</option></select>
         <label>Watch link *</label><input id="a-link" type="url" required placeholder="https://…  (the link people will open)">
         <label>Poster image link (optional)</label><input id="a-poster" type="url" placeholder="https://…/poster.jpg — leave empty for a plain poster">
+        <label>Description</label><textarea id="a-overview" rows="3" placeholder="Short description about this movie / series / anime…"></textarea>
         <details style="margin-top:14px"><summary style="cursor:pointer;color:var(--muted)">More options (optional)</summary>
           <label>Year</label><input id="a-year" type="number" placeholder="2026">
           <label>Genres</label><input id="a-genres" placeholder="Action, Drama">
           <label>Rating (0–10)</label><input id="a-rating" type="number" step="0.1" min="0" max="10" placeholder="8.5">
-          <label>Overview</label><textarea id="a-overview" rows="2" placeholder="Short description…"></textarea>
           <label>Trailer YouTube ID (optional)</label><input id="a-trailer" placeholder="e.g. dQw4w9WgXcQ">
           <label>Episodes — TV &amp; anime only (one per line: number | title | duration | link)</label><textarea id="a-episodes" rows="2" placeholder="1 | Pilot | 42 min | https://…"></textarea>
         </details>
-        <br><button class="btn" style="width:100%;margin-top:16px" type="submit">Add title</button>
+        <br><button class="btn" id="addSubmitBtn" style="width:100%;margin-top:16px" type="submit">Add title</button>
+        <button type="button" class="btn ghost" id="cancelEditBtn" style="width:100%;margin-top:10px;display:none" onclick="SFX.cancelEdit()">Cancel edit</button>
       </form>
       <h3 style="margin-top:28px">All titles (${titles.length})</h3>
-      ${titles.length ? titles.map(t=>`<p style="padding:8px 0;border-bottom:1px solid #333">${esc(t.title)} <small style="color:var(--muted)">(${esc(t.type)} · ${t.year||""})</small> <button class="btn ghost small" style="float:right" onclick="SFX.del('${t.id}')">Delete</button></p>`).join("") : "<p style='color:var(--muted)'>No titles yet.</p>"}` 
+      ${titles.length ? titles.map(t=>`<p style="padding:8px 0;border-bottom:1px solid #333">${esc(t.title)} <small style="color:var(--muted)">(${esc(t.type)} · ${t.year||""})</small> <button class="btn ghost small" style="float:right" onclick="SFX.del('${t.id}')">Delete</button><button class="btn ghost small" style="float:right;margin-right:6px" onclick="SFX.edit('${t.id}')">✎ Edit</button></p>`).join("") : "<p style='color:var(--muted)'>No titles yet.</p>"}` 
       : `<p style="color:var(--muted);margin-top:12px">Only the admin can add titles. ${profile ? "Your account is not the admin account." : "Sign in first."}</p><p class="note" style="color:var(--muted);margin-top:10px">Sign in with the admin account to add titles.</p><button class="btn" style="margin-top:16px" onclick="SFX.openAuth('login')">Sign in</button>`}
     </div></section>`;
     const form = $("addForm");
@@ -327,8 +328,14 @@ function render(){
       e.preventDefault();
       const episodes = ($("a-episodes") ? $("a-episodes").value : "").split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(p=>p[0]).map(p=>({no:p[0], title:p[1]||("Episode "+p[0]), dur:p[2]||"", link:p[3]||""}));
       const t = { title:$("a-title").value.trim(), type:$("a-type").value, year:+$("a-year").value||new Date().getFullYear(), genres:(($("a-genres") ? $("a-genres").value : "").split(",").map(x=>x.trim()).filter(Boolean)), rating:+$("a-rating").value||null, emoji:"🎬", poster:($("a-poster") ? $("a-poster").value.trim() : ""), overview:($("a-overview") ? $("a-overview").value.trim() : ""), trailer:($("a-trailer") ? $("a-trailer").value.trim() : ""), link:$("a-link").value.trim(), episodes, color:"#1763e8", createdAt: Date.now() };
-      try{ await addDoc(collection(db,"titles"), t); }catch(err){ const l = JSON.parse(localStorage.getItem("sblight_titles")||"[]"); l.push({...t, id:"local-"+Date.now()}); localStorage.setItem("sblight_titles", JSON.stringify(l)); }
-      $("addMsg").textContent = "Title added!"; $("addMsg").className="msg ok"; (function(){ const th = localStorage.getItem("sblight_theme") || "dark"; document.documentElement.setAttribute("data-theme", th); })();
+      if(editingId){
+        const id = editingId; editingId = null;
+        try{ await updateDoc(doc(db,"titles",id), t); }catch(err){ const l = JSON.parse(localStorage.getItem("sblight_titles")||"[]"); const i = l.findIndex(x=>x.id===id); if(i>-1) l[i] = {...l[i], ...t}; localStorage.setItem("sblight_titles", JSON.stringify(l)); }
+        $("addMsg").textContent = "Title updated!";
+      } else {
+        try{ await addDoc(collection(db,"titles"), t); }catch(err){ const l = JSON.parse(localStorage.getItem("sblight_titles")||"[]"); l.push({...t, id:"local-"+Date.now()}); localStorage.setItem("sblight_titles", JSON.stringify(l)); }
+        $("addMsg").textContent = "Title added!";
+      } $("addMsg").className="msg ok"; (function(){ const th = localStorage.getItem("sblight_theme") || "dark"; document.documentElement.setAttribute("data-theme", th); })();
 loadTitles();
     });
   } else if(routeName==="account"){
@@ -345,8 +352,24 @@ window.SFX = {
     <p style="margin:14px 0">${esc(t.overview||"No overview yet.")}</p>
     ${t.link ? `<p><a class="btn" href="${esc(t.link)}" target="_blank" rel="noopener">Open Watch Link ↗</a></p>` : ""}
     ${(t.episodes && t.episodes.length) ? `<h3 style="margin:18px 0 10px">Episodes (${t.episodes.length})</h3>` + t.episodes.map(ep=>`<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #333"><b style="min-width:34px">E${esc(ep.no)}</b><span style="flex:1">${esc(ep.title)} <small style="color:var(--muted)">${esc(ep.dur||"")}</small></span>${ep.link ? `<a class="btn small" href="${esc(ep.link)}" target="_blank" rel="noopener">Watch ↗</a>` : `<button class="btn ghost small" onclick="SFX.playEp('${t.id}','${esc(ep.no)}')">▶ Play</button>`}</div>`).join("") : ""}
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="SFX.toggleList('${t.id}')">${myList.includes(t.id)?"✓ In My List":"＋ My List"}</button><button class="btn ghost" onclick="closeDetail()">Close</button></div>`;
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="SFX.toggleList('${t.id}')">${myList.includes(t.id)?"✓ In My List":"＋ My List"}</button>${profile && profile.role==="admin" ? `<button class="btn ghost" onclick="SFX.edit('${t.id}')">✎ Edit</button>` : ""}<button class="btn ghost" onclick="closeDetail()">Close</button></div>`;
     $("detailModal").classList.add("open"); },
+  edit(id){ const t = titles.find(x=>x.id===id); if(!t) return; editingId = id; closeDetail(); routeName="admin"; location.hash="#admin"; render();
+    setTimeout(()=>{
+      const h = document.querySelector("#app .panel h2"); if(h) h.textContent = "Edit title";
+      $("a-title").value = t.title||""; $("a-type").value = t.type||"movie"; $("a-link").value = t.link||"";
+      if($("a-poster")) $("a-poster").value = t.poster||"";
+      if($("a-overview")) $("a-overview").value = t.overview||"";
+      if($("a-year")) $("a-year").value = t.year||"";
+      if($("a-genres")) $("a-genres").value = (t.genres||[]).join(", ");
+      if($("a-rating")) $("a-rating").value = t.rating ?? "";
+      if($("a-trailer")) $("a-trailer").value = t.trailer||"";
+      if($("a-episodes")) $("a-episodes").value = (t.episodes||[]).map(ep=>[ep.no,ep.title,ep.dur||"",ep.link||""].join(" | ")).join("\n");
+      const b = $("addSubmitBtn"); if(b) b.textContent = "Save changes";
+      const c = $("cancelEditBtn"); if(c) c.style.display = "block";
+      window.scrollTo(0,0);
+    }, 50); },
+  cancelEdit(){ editingId = null; render(); },
   toggleList(id){ myList = myList.includes(id) ? myList.filter(x=>x!==id) : [...myList, id]; localStorage.setItem("sblight_mylist", JSON.stringify(myList)); toast(myList.includes(id)?"Added to My List":"Removed from My List"); render(); },
   async del(id){ if(!confirm("Delete this title?")) return; try{ await deleteDoc(doc(db,"titles",id)); }catch(e){ const l = JSON.parse(localStorage.getItem("sblight_titles")||"[]").filter(t=>t.id!==id); localStorage.setItem("sblight_titles", JSON.stringify(l)); } (function(){ const th = localStorage.getItem("sblight_theme") || "dark"; document.documentElement.setAttribute("data-theme", th); })();
 loadTitles(); },
