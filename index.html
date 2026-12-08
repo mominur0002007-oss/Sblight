@@ -304,10 +304,11 @@ function render(){
     appEl.innerHTML = `<section style="padding-top:110px"><h2 style="font-size:32px">Search results${q?` for “${esc(q)}”`:""}</h2>${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><b>Nothing found</b>Try another title or genre.</div>`}</section>`;
   } else if(routeName==="blog"){
     const list = [...posts].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-    appEl.innerHTML = `<section style="padding-top:110px"><h2 style="font-size:32px">Blog</h2>${list.length ? `<div class="grid">${list.map(p=>{ const d = new Date(p.createdAt||Date.now()); return `<div class="card" onclick="SFX.openPost('${p.id}')">${p.image ? `<div class="art" style="padding:0"><img src="${esc(p.image)}" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='📝'"></div>` : `<div class="art" style="background:#1763e8">📝</div>`}<div class="info"><b>${esc(p.title)}</b><small>${d.toLocaleDateString()}</small><p style="color:var(--muted);font-size:13px;margin-top:6px">${esc((p.content||"").slice(0,120))}${(p.content||"").length>120?"…":""}</p></div></div>`; }).join("")}</div>` : `<div class="empty"><b>No blog posts yet</b>The admin hasn't written anything yet. Check back soon!</div>`}</section>`;
+    appEl.innerHTML = `<section style="padding-top:110px"><h2 style="font-size:32px">Blog</h2>${profile && profile.role==="admin" ? `<p><button class="btn" style="margin-bottom:16px" onclick="SFX.gotoBlogForm()">＋ Write a blog post</button></p>` : ""}${list.length ? `<div class="grid">${list.map(p=>{ const d = new Date(p.createdAt||Date.now()); return `<div class="card" onclick="SFX.openPost('${p.id}')">${p.image ? `<div class="art" style="padding:0"><img src="${esc(p.image)}" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='📝'"></div>` : `<div class="art" style="background:#1763e8">📝</div>`}<div class="info"><b>${esc(p.title)}</b><small>${d.toLocaleDateString()}</small><p style="color:var(--muted);font-size:13px;margin-top:6px">${esc((p.content||"").slice(0,120))}${(p.content||"").length>120?"…":""}</p></div></div>`; }).join("")}</div>` : `<div class="empty"><b>No blog posts yet</b>${profile && profile.role==="admin" ? "You haven't written anything yet — tap “Write a blog post” above to publish your first post." : "The admin hasn't written anything yet. Check back soon!"}</div>`}</section>`;
   } else if(routeName==="admin"){
     appEl.innerHTML = `<section style="padding-top:110px"><div class="panel">
       <h2>Add a title</h2>
+      ${profile && profile.role==="admin" ? `<p><button class="btn ghost small" onclick="SFX.gotoBlogForm()">✎ Write a blog post ↓</button></p>` : ""}
       ${profile && profile.role==="admin" ? `
       <div id="addMsg" class="msg"></div>
       <form id="addForm">
@@ -402,6 +403,7 @@ window.SFX = {
       window.scrollTo(0,0);
     }, 50); },
   cancelEdit(){ editingId = null; render(); },
+  gotoBlogForm(){ if(routeName!=="admin"){ routeName="admin"; location.hash="#admin"; render(); } setTimeout(()=>{ const f = $("blogForm"); if(f) f.scrollIntoView({behavior:"smooth", block:"start"}); }, 80); },
   openPost(id){ const pp = posts.find(x=>x.id===id); if(!pp) return; const d = new Date(pp.createdAt||Date.now());
     $("detailBox").innerHTML = `<h2>${esc(pp.title)}</h2><p style="color:var(--muted);margin:8px 0">${d.toLocaleDateString()}</p>${pp.image ? `<img src="${esc(pp.image)}" alt="" style="width:100%;border-radius:6px;margin-bottom:12px" onerror="this.remove()">` : ""}<p style="white-space:pre-wrap;line-height:1.7">${esc(pp.content||"")}</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">${profile && profile.role==="admin" ? `<button class="btn ghost" onclick="SFX.editPost('${pp.id}')">✎ Edit</button>` : ""}<button class="btn ghost" onclick="closeDetail()">Close</button></div>`;
     $("detailModal").classList.add("open"); },
